@@ -1,0 +1,5 @@
+# Cross-city evaluation protocol
+
+The main question is whether the model transfers to a municipality absent from training. `scopeatlas splits` emits one fold per observed municipality and fingerprints the input file. Exact normalized descriptions appearing in a held-out city are removed from that fold's training IDs; project links are scoped within the municipality (all of which is held out together). `scopeatlas evaluate` fits the TF-IDF vocabulary and classifier separately for each city fold and reports fold-level results when sufficient training classes are available.
+
+Before interpreting a result, inspect near duplicates, boilerplate templates and revisions; the current duplicate check only removes exact normalized text. Freeze the taxonomy and annotation criteria; ensure human labels exist in every held city; prevent the held city from influencing feature design, thresholds, calibration or model selection; and report per-city support, macro and micro scores, abstention, calibration and uncertainty. Random record splits are not a substitute. No benchmark results are currently available.

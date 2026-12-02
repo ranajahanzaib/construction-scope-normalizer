@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use ScopeAtlas in research, please cite this software."
+title: "ScopeAtlas: Construction Scope Normalizer"
+type: software
+authors:
+  - family-names: Rana
+    given-names: Jahanzaib
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/ranajahanzaib/construction-scope-normalizer"
+keywords:
+  - construction permits
+  - municipal open data
+  - natural language processing
+  - cross-city evaluation
+abstract: >-
+  ScopeAtlas provides tools for normalizing municipal construction permit
+  descriptions and studying model generalization across municipalities. Its
+  current classification rules and model outputs require human review.

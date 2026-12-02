@@ -1,46 +1,29 @@
-## Contributing
+# Contributing
 
-We welcome contributions of all kinds to improve this project! Here's how you can get involved:
+Contributions that improve data quality, research validity, accessibility, documentation, or reliability are welcome.
 
-1. **Fork the Repository**: Start by forking the repository to your GitHub account.
+## Set up the project
 
-2. **Clone Your Fork**: Clone the forked repository to your local machine:
+```bash
+git clone https://github.com/ranajahanzaib/construction-scope-normalizer.git
+cd construction-scope-normalizer
+make setup
+```
 
-   ```bash
-   git clone <repo_url>
-   cd repo_dir
-   ```
+The local stack requires Python with `uv`, Node.js with `pnpm`, Go, and Rust/Cargo. See the [README](README.md) for the individual services and data workflows.
 
-3. **Create a Branch**: Create a new branch for your feature or bug fix:
+## Before opening a pull request
 
-   ```bash
-   git checkout -b feature-name
-   ```
+- Keep municipal source labels, weak labels, predictions, and human-reviewed labels distinct.
+- Do not add permit records, personal information, secrets, API keys, credentials, or generated model artifacts.
+- Check the source terms before adding or redistributing data.
+- Add or update tests for behavior changes.
+- Run the relevant checks; for a full local check, run:
 
-4. **Make Changes**: Make your changes to the codebase. Be sure to follow existing code style and conventions.
+  ```bash
+  make test lint build
+  ```
 
-5. **Commit Changes**: Commit your changes with a clear and descriptive message:
+- Update user-facing documentation when commands, behavior, or research limitations change.
 
-   ```bash
-   git commit -m "Add detailed description of the changes"
-   ```
-
-6. **Push Changes**: Push your changes to your fork:
-
-   ```bash
-   git push origin feature-name
-   ```
-
-7. **Submit a Pull Request**: Open a pull request from your branch to the main repository's branch. Include a detailed description of your changes and the problem they solve.
-
-8. **Review and Feedback**: Participate in the review process. Make any requested changes, and your contribution will be merged!
-
-### Guidelines
-
-- Ensure your code follows the existing style and conventions.
-- Include tests for any new functionality or bug fixes.
-- Write clear, concise commit messages and pull request descriptions.
-
-### Issues
-
-Feel free to report bugs or suggest enhancements by creating an issue. Be sure to include detailed information about the problem and, if possible, steps to reproduce it.
+Open a pull request with a concise summary, the reason for the change, and the checks you ran. Link related issues when applicable. Report security vulnerabilities through the private process in [SECURITY.md](.github/SECURITY.md), not in a public issue.

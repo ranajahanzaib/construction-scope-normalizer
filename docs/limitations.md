@@ -1,0 +1,9 @@
+# Limitations and outstanding research prerequisites
+
+- Six official Socrata schemas were checked and bounded live adapter samples were fetched for engineering validation. No permit corpus is committed or retained in the repository; coverage, missing descriptions, terms, duplicates, revisions and source-to-source granularity have not been analyzed on a research snapshot. Redistribution terms still require review.
+- No annotations, gold set, model artifact, model card or measured benchmark exist. The browser classification panel uses deterministic phrase rules and returns a heuristic signal, not a calibrated probability.
+- The rules can miss paraphrases, match ambiguous phrases and emit multiple scopes. Its score is an evidence-count signal and must not be interpreted as statistical confidence.
+- Entity extraction emits unreviewed regex candidates for a limited set of measurements and electrical quantities, with source offsets, unit normalization and limited context flags. It does not yet extract construction actions/components/materials/equipment or support trainable token classification. No semantic embedding, transformer, LightGBM, ONNX, pgvector search, UMAP, MapLibre, deck.gl, or model registry workflow is implemented.
+- Rust inference is a separate rule service and is not parity-tested against Python. Go is a gateway; user authentication, database access, reviewer workflows, persistent jobs, rate limiting and admin source configuration are not complete.
+- The UI is a functional, responsive research overview with a connected classification lab, not the complete set of requested explorer, atlas, review, operations and error-analysis workspaces.
+- Dataset-card generation, temporal and domain adaptation experiments, calibration, leakage audits for project groups, and a complete CI integration/browser test suite remain future research engineering.
