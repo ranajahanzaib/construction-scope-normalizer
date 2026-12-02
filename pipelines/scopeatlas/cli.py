@@ -1,0 +1,272 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+from datetime import UTC, datetime
+from pathlib import Path
+
+import polars as pl
+
+from .core import (
+    ROOT,
+    city_held_out_folds,
+    classify_rules,
+    load_taxonomy,
+    normalize_text,
+)
+from .ingest import ingest, sources
+
+
+def rows(path: Path):
+    if path.suffix == ".parquet":
+        return pl.read_parquet(path).to_dicts()
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def rows_from_dataset() -> list[dict]:
+    data_path = Path(os.getenv("SCOPEATLAS_DATA", ROOT / "datasets/processed"))
+    if data_path.is_file():
+        return rows(data_path)
+    found = []
+    if data_path.is_dir():
+        for file in sorted([*data_path.glob("*.jsonl"), *data_path.glob("*.parquet")]):
+            found.extend(rows(file))
+    return found
+
+
+def write_rows(path: Path, data: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix == ".parquet":
+        pl.DataFrame(data).write_parquet(path)
+    else:
+        with path.open("w") as f:
+            for row in data:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def main():
+    p = argparse.ArgumentParser(
+        prog="scopeatlas", description="Construction permit research workflows"
+    )
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("sources", help="list configured official portal datasets")
+    i = sub.add_parser("ingest")
+    i.add_argument("source")
+    i.add_argument("--limit", type=int)
+    i.add_argument("--output", type=Path)
+    pr = sub.add_parser("preprocess")
+    pr.add_argument("input", type=Path)
+    pr.add_argument("--output", type=Path)
+    w = sub.add_parser("weak-label")
+    w.add_argument("input", type=Path)
+    w.add_argument("--output", type=Path)
+    sp = sub.add_parser("splits")
+    sp.add_argument("input", type=Path)
+    sp.add_argument("--output", type=Path)
+    sp.add_argument("--seed", type=int, default=1729)
+    tr = sub.add_parser("train")
+    tr.add_argument("annotations", type=Path)
+    tr.add_argument(
+        "--output", type=Path, default=ROOT / "models/artifacts/tfidf-logreg.joblib"
+    )
+    ev = sub.add_parser("evaluate")
+    ev.add_argument("annotations", type=Path)
+    ev.add_argument("--group", default="municipality_id")
+    ex = sub.add_parser("export-reviewed")
+    ex.add_argument(
+        "--output", type=Path, default=ROOT / "datasets/annotations/approved.jsonl"
+    )
+    args = p.parse_args()
+    if args.cmd == "sources":
+        print(json.dumps(sources(), indent=2))
+        return
+    if args.cmd == "export-reviewed":
+        from .review_store import approved_export
+
+        records = {r.get("record_id"): r for r in rows_from_dataset()}
+        exported = []
+        for annotation in approved_export():
+            permit = records.get(annotation["record_id"])
+            if not permit:
+                continue
+            exported.append(
+                {
+                    **annotation,
+                    "description": permit.get("processed_description", ""),
+                    "scope_id": annotation["primary_scope"],
+                    "municipality_id": permit.get("municipality_id", "unknown"),
+                }
+            )
+        write_rows(args.output, exported)
+        print(f"Exported {len(exported)} approved annotations to {args.output}")
+        return
+    if args.cmd == "ingest":
+        out = args.output or ROOT / "datasets/processed" / f"{args.source}.jsonl"
+        print(f"Wrote {ingest(args.source, out, args.limit)} records to {out}")
+        return
+    if args.cmd in ("preprocess", "weak-label"):
+        data = rows(args.input)
+        out = args.output or args.input.with_name(
+            args.input.stem
+            + ("-processed" if args.cmd == "preprocess" else "-weak-labelled")
+            + ".jsonl"
+        )
+        for r in data:
+            r["processed_description"] = normalize_text(
+                r.get("original_description", "")
+            )
+            if args.cmd == "weak-label":
+                r["weak_label"] = classify_rules(r.get("original_description", ""))
+        write_rows(out, data)
+        print(f"Wrote {len(data)} records to {out}")
+        return
+    if args.cmd == "splits":
+        data = rows(args.input)
+        folds = city_held_out_folds(data)
+        out = args.output or ROOT / "datasets/splits/city-held-out.json"
+        split = {
+            "seed": args.seed,
+            "method": "leave-one-municipality-out",
+            "source_fingerprint": hashlib.sha256(args.input.read_bytes()).hexdigest(),
+            "held_out_cities": [fold["held_out_municipality"] for fold in folds],
+            "folds": folds,
+            "grouping": "Exact normalized descriptions are excluded from training when present in the held-out city; linked project groups are excluded within the municipality.",
+            "note": "Split manifest only. All preprocessing, feature selection, calibration and tuning must be fitted within each training fold. Verify upstream project links and near-duplicate templates before scientific use.",
+        }
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(split, indent=2))
+        print(f"Wrote {len(folds)} city-held-out folds to {out}")
+        return
+    if args.cmd in ("train", "evaluate"):
+        data = rows(args.annotations)
+        data = [
+            r
+            for r in data
+            if r.get("annotation_status") == "approved"
+            and r.get("scope_id")
+            and r.get("description")
+        ]
+        if len(data) < 2:
+            raise SystemExit(
+                "Need at least two approved human annotations with description and scope_id; weak labels are not accepted as ground truth."
+            )
+        if args.cmd == "train":
+            import joblib
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            from sklearn.linear_model import LogisticRegression
+            from sklearn.pipeline import Pipeline
+
+            model = Pipeline(
+                [
+                    (
+                        "tfidf",
+                        TfidfVectorizer(
+                            ngram_range=(1, 2),
+                            min_df=1,
+                            strip_accents="unicode",
+                            sublinear_tf=True,
+                        ),
+                    ),
+                    (
+                        "classifier",
+                        LogisticRegression(
+                            max_iter=1000, class_weight="balanced", random_state=1729
+                        ),
+                    ),
+                ]
+            )
+            model.fit([r["description"] for r in data], [r["scope_id"] for r in data])
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            joblib.dump(model, args.output)
+            meta = {
+                "artifact": str(args.output),
+                "labels": "approved human annotations",
+                "n_records": len(data),
+                "taxonomy_version": load_taxonomy()["taxonomy_version"],
+                "random_seed": 1729,
+                "python": platform.python_version(),
+                "trained_at": datetime.now(UTC).isoformat(),
+            }
+            args.output.with_suffix(".json").write_text(json.dumps(meta, indent=2))
+            print(json.dumps(meta, indent=2))
+            return
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.metrics import classification_report, f1_score
+        from sklearn.pipeline import make_pipeline
+
+        fold_records = [
+            {**row, "municipality_id": row.get(args.group, "unknown")}
+            for row in data
+        ]
+        folds = city_held_out_folds(fold_records)
+        if len(folds) < 2:
+            raise SystemExit(
+                "Cross-city evaluation requires at least two municipalities with approved annotations."
+            )
+        indexed = {row["record_id"]: row for row in fold_records}
+        evaluated = []
+        fold_reports = []
+        for fold in folds:
+            train_rows = [indexed[rid] for rid in fold["train_record_ids"]]
+            test_rows = [indexed[rid] for rid in fold["test_record_ids"]]
+            labels = {row["scope_id"] for row in train_rows}
+            if len(labels) < 2 or not test_rows:
+                fold_reports.append({
+                    "municipality": fold["held_out_municipality"],
+                    "status": "unavailable",
+                    "reason": "fold has fewer than two training classes or no test rows",
+                    "train_n": len(train_rows),
+                    "test_n": len(test_rows),
+                    "excluded_overlap_n": len(fold["excluded_overlap_record_ids"]),
+                })
+                continue
+            model = make_pipeline(
+                TfidfVectorizer(ngram_range=(1, 2), min_df=1),
+                LogisticRegression(
+                    max_iter=1000, class_weight="balanced", random_state=1729
+                ),
+            )
+            model.fit(
+                [row["description"] for row in train_rows],
+                [row["scope_id"] for row in train_rows],
+            )
+            predictions = model.predict([row["description"] for row in test_rows])
+            for row, prediction in zip(test_rows, predictions, strict=True):
+                evaluated.append((row, prediction))
+            fold_reports.append({
+                "municipality": fold["held_out_municipality"],
+                "status": "evaluated",
+                "train_n": len(train_rows),
+                "test_n": len(test_rows),
+                "excluded_overlap_n": len(fold["excluded_overlap_record_ids"]),
+                "macro_f1": f1_score(
+                    [row["scope_id"] for row in test_rows], predictions,
+                    average="macro", zero_division=0,
+                ),
+            })
+        if not evaluated:
+            raise SystemExit("No city fold had enough training data for evaluation.")
+        truth = [row["scope_id"] for row, _ in evaluated]
+        pred = [prediction for _, prediction in evaluated]
+        report = classification_report(truth, pred, output_dict=True, zero_division=0)
+        print(
+            json.dumps(
+                {
+                    "evaluation": "group-held-out cross-validation",
+                    "group_field": args.group,
+                    "macro_f1": f1_score(
+                        [r["scope_id"] for r in data], pred, average="macro"
+                    ),
+                    "n": len(data),
+                    "evaluated_n": len(evaluated),
+                    "city_folds": fold_reports,
+                    "metrics": report,
+                },
+                indent=2,
+            )
+        )
+        return
