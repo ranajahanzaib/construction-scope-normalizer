@@ -44,6 +44,8 @@ test-timings.json
 # Misc
 .DS_Store
 .env
+.env.*
+!.env.example
 .env.local
 .env.development.local
 .env.test.local
@@ -74,3 +76,25 @@ yarn-error.log*
 venv
 
 PLAN.md
+
+# ScopeAtlas generated development artifacts
+.pnpm-store/
+.venv/
+__pycache__/
+*.py[cod]
+*.joblib
+*.onnx
+*.safetensors
+*.parquet
+*.jsonl
+datasets/raw/**
+datasets/processed/**
+datasets/annotations/**
+datasets/splits/**
+!datasets/**/.gitkeep
+models/artifacts/**
+!models/artifacts/.gitkeep
+models/registry/generated/**
+/services/api/scopeatlas
+.pytest_cache
+.ruff_cache
