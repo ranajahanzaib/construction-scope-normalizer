@@ -1,0 +1,146 @@
+{
+  "manifest_version": "1",
+  "sources": [
+    {
+      "id": "chicago-building-permits",
+      "municipality_id": "chicago-il",
+      "city": "Chicago",
+      "dataset_id": "ydr8-5enu",
+      "portal": "https://data.cityofchicago.org",
+      "url": "https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu",
+      "record_granularity": "building permit records; may represent phased work authorizations",
+      "description_fields": [
+        "work_description"
+      ],
+      "date_field": "issue_date",
+      "id_field": "id",
+      "verified_schema_at": "2026-12-01",
+      "license_status": "Portal terms and redistribution conditions require review before republishing raw records",
+      "latitude_field": "latitude",
+      "longitude_field": "longitude",
+      "permit_type_fields": [
+        "permit_type"
+      ],
+      "work_type_fields": [
+        "work_type"
+      ]
+    },
+    {
+      "id": "seattle-building-permits",
+      "municipality_id": "seattle-wa",
+      "city": "Seattle",
+      "dataset_id": "76t5-zqzr",
+      "portal": "https://data.seattle.gov",
+      "url": "https://data.seattle.gov/Permitting/Building-Permits/76t5-zqzr",
+      "record_granularity": "building permit records",
+      "description_fields": [
+        "description"
+      ],
+      "date_field": "issueddate",
+      "id_field": "permitnum",
+      "verified_schema_at": "2026-12-01",
+      "license_status": "Portal terms and redistribution conditions require review before republishing raw records",
+      "latitude_field": "latitude",
+      "longitude_field": "longitude",
+      "permit_type_fields": [
+        "permitclassmapped",
+        "permittypemapped",
+        "permittypedesc"
+      ],
+      "work_type_fields": []
+    },
+    {
+      "id": "austin-construction-permits",
+      "municipality_id": "austin-tx",
+      "city": "Austin",
+      "dataset_id": "3syk-w9eu",
+      "portal": "https://data.austintexas.gov",
+      "url": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu",
+      "record_granularity": "issued permits across building, electrical, mechanical, plumbing and driveway/sidewalk authorizations",
+      "description_fields": [
+        "description"
+      ],
+      "date_field": "issue_date",
+      "id_field": "permit_number",
+      "verified_schema_at": "2026-12-01",
+      "license_status": "Portal terms and redistribution conditions require review before republishing raw records",
+      "latitude_field": "latitude",
+      "longitude_field": "longitude",
+      "permit_type_fields": [
+        "permittype",
+        "permit_type_desc"
+      ],
+      "work_type_fields": [
+        "work_class"
+      ]
+    },
+    {
+      "id": "los-angeles-building-permits",
+      "municipality_id": "los-angeles-ca",
+      "city": "Los Angeles",
+      "dataset_id": "gwh9-jnip",
+      "portal": "https://data.lacity.org",
+      "url": "https://data.lacity.org/City-Infrastructure-Service-Requests/Building-and-Safety-Building-Permits-Submitted-fro/gwh9-jnip",
+      "record_granularity": "building permit submissions from 2020 onward; permit records, not necessarily unique projects",
+      "description_fields": [
+        "work_desc"
+      ],
+      "date_field": "issue_date",
+      "id_field": "permit_nbr",
+      "latitude_field": "lat",
+      "longitude_field": "lon",
+      "verified_schema_at": "2026-12-01",
+      "license_status": "Portal terms and redistribution conditions require review before republishing raw records",
+      "permit_type_fields": [
+        "permit_group",
+        "permit_type",
+        "permit_sub_type"
+      ],
+      "work_type_fields": []
+    },
+    {
+      "id": "san-francisco-building-permits",
+      "municipality_id": "san-francisco-ca",
+      "city": "San Francisco",
+      "dataset_id": "i98e-djp9",
+      "portal": "https://data.sf.gov",
+      "url": "https://data.sf.gov/Housing-and-Buildings/Building-Permits/i98e-djp9",
+      "record_granularity": "building permit application records from the Department of Building Inspection",
+      "description_fields": [
+        "description"
+      ],
+      "date_field": "issued_date",
+      "id_field": "record_id",
+      "verified_schema_at": "2026-12-01",
+      "license_status": "Portal terms and redistribution conditions require review before republishing raw records",
+      "permit_type_fields": [
+        "permit_type",
+        "permit_type_definition"
+      ],
+      "work_type_fields": []
+    },
+    {
+      "id": "new-orleans-permits",
+      "municipality_id": "new-orleans-la",
+      "city": "New Orleans",
+      "dataset_id": "rcm3-fn58",
+      "portal": "https://data.nola.gov",
+      "url": "https://data.nola.gov/Housing-Land-Use-and-Blight/Permits/rcm3-fn58",
+      "record_granularity": "permit records starting 2012, nightly updated; includes multiple permit divisions/types",
+      "description_fields": [
+        "description"
+      ],
+      "date_field": "issuedate",
+      "id_field": "numstring",
+      "verified_schema_at": "2026-12-01",
+      "license_status": "Portal terms and redistribution conditions require review before republishing raw records",
+      "permit_type_fields": [
+        "type",
+        "code"
+      ],
+      "work_type_fields": [
+        "division"
+      ]
+    }
+  ]
+}
