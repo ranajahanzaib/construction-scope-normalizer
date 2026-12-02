@@ -1,33 +1,38 @@
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
+name: checks
+on: [push, pull_request]
 jobs:
-  build:
+  python:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --all-extras --locked
+      - run: uv run pytest
+      - run: uv run ruff check pipelines tests scripts
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: services/api/go.mod }
+      - run: cd services/api && go test ./... && go build ./...
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cd services/inference && cargo test --locked && cargo build --release --locked
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: latest }
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      # Uncomment and adjust the steps below to match your project's setup
-
-      # - name: Install dependencies
-      #   run: npm ci
-
-      # - name: Lint
-      #   run: npm run lint
-
-      # - name: Run tests
-      #   run: npm test
-
-      # - name: Build
-      #   run: npm run build
+          {
+            node-version: latest,
+            cache: pnpm,
+            cache-dependency-path: apps/web/pnpm-lock.yaml,
+          }
+      - run: cd apps/web && pnpm install --frozen-lockfile && pnpm lint && pnpm exec tsc --noEmit && pnpm build
