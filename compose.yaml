@@ -1,0 +1,59 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: scopeatlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env before starting Compose}
+      POSTGRES_DB: scopeatlas
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      [
+        "postgres_data:/var/lib/postgresql/data",
+        "./database/migrations:/docker-entrypoint-initdb.d:ro",
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scopeatlas -d scopeatlas"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: pipelines/Dockerfile
+    environment:
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      SCOPEATLAS_DATA: /workspace/datasets/processed
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      ["./datasets:/workspace/datasets", "./taxonomy:/workspace/taxonomy:ro"]
+  inference:
+    build: { context: ., dockerfile: services/inference/Dockerfile }
+    environment:
+      {
+        INFERENCE_ADDR: "0.0.0.0:8081",
+        TAXONOMY_PATH: /app/taxonomy/1.0.0.json,
+      }
+    ports: ["127.0.0.1:8081:8081"]
+    volumes: ["./taxonomy/versions:/app/taxonomy:ro"]
+  go-api:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    environment:
+      {
+        API_ADDR: ":8080",
+        INFERENCE_URL: "http://inference:8081",
+        TAXONOMY_PATH: /app/taxonomy/1.0.0.json,
+      }
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [inference]
+    volumes: ["./taxonomy/versions:/app/taxonomy:ro"]
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+      args: { SCOPEATLAS_API_ORIGIN: "http://api:8000" }
+    environment:
+      { NEXT_PUBLIC_API_URL: "", SCOPEATLAS_API_ORIGIN: "http://api:8000" }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  postgres_data:
