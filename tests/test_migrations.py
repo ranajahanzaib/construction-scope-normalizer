@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS_DIR = ROOT / "database" / "migrations"
 QUERIES_DIR = ROOT / "database" / "queries"
