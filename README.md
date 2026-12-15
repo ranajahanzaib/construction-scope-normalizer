@@ -63,7 +63,7 @@ The baseline is a CPU-capable scikit-learn TF-IDF/logistic regression pipeline. 
 | Source inventory & taxonomy | Blind review studio |
 | --- | --- |
 | ![Source inventory and taxonomy](docs/screenshots/sources-taxonomy.png) | ![Review studio](docs/screenshots/review-studio.png) |
-| Configured Socrata adapters and versioned analytical taxonomy (`v1.0.0`). | Blind human annotation queue with immutable approval history. |
+| Configured Socrata adapters and versioned analytical taxonomy (`v1.1.0`). | Blind human annotation queue with immutable approval history. |
 
 ## Architecture
 

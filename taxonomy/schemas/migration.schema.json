@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "MigrationEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "targets": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Targets",
+          "type": "array"
+        },
+        "requires_review": {
+          "title": "Requires Review",
+          "type": "boolean"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "targets",
+        "requires_review",
+        "reason"
+      ],
+      "title": "MigrationEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "from_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "From Version",
+      "type": "string"
+    },
+    "to_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "To Version",
+      "type": "string"
+    },
+    "scopes": {
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*$": {
+          "$ref": "#/$defs/MigrationEntry"
+        }
+      },
+      "title": "Scopes",
+      "type": "object"
+    }
+  },
+  "required": [
+    "from_version",
+    "to_version",
+    "scopes"
+  ],
+  "title": "Migration",
+  "type": "object"
+}

@@ -163,7 +163,9 @@ def permit_reviews(record_id: str):
 @app.post("/api/v1/reviews")
 def create_review(request: AnnotationRequest):
     taxonomy = load_taxonomy()
-    scope_ids = {item["id"] for item in taxonomy["scopes"]}
+    scope_ids = {
+        item["id"] for item in taxonomy["scopes"] if item.get("status", "active") == "active"
+    }
     trade_ids = set(taxonomy["trades"])
     if request.primary_scope is not None and request.primary_scope not in scope_ids:
         raise HTTPException(status_code=422, detail="Unknown primary taxonomy scope")

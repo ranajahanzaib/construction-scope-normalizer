@@ -14,7 +14,7 @@ from scopeatlas.ingest import sources
 
 def test_taxonomy_is_versioned_and_complete():
     taxonomy = load_taxonomy()
-    assert taxonomy["taxonomy_version"] == "1.0.0"
+    assert taxonomy["taxonomy_version"] == "1.1.0"
     assert len({x["id"] for x in taxonomy["scopes"]}) == len(taxonomy["scopes"])
     assert "unknown" in taxonomy["lifecycle"]
 

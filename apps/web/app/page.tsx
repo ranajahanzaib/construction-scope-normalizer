@@ -32,7 +32,14 @@ type Permit = {
 };
 type Taxonomy = {
   taxonomy_version: string;
-  scopes: { id: string; label: string; parent: string; lifecycle: string }[];
+  scopes: {
+    id: string;
+    label: string;
+    parent: string;
+    lifecycle: string;
+    status?: "active" | "deprecated";
+  }[];
+  lifecycle: string[];
   trades: string[];
 };
 type Review = {
@@ -327,7 +334,7 @@ export default function Home() {
           <div className="eyebrow">
             <span /> CROSS-MUNICIPALITY RESEARCH PLATFORM{" "}
             <span className="date">
-              BUILD 0.1 · TAXONOMY {overview?.taxonomy_version || "1.0.0"}
+              BUILD 0.1 · TAXONOMY {overview?.taxonomy_version || "1.1.0"}
             </span>
           </div>
           <div className="hero">
@@ -588,7 +595,7 @@ export default function Home() {
               </p>
             </div>
             <span className="tag">
-              v{overview?.taxonomy_version || "1.0.0"}
+              v{overview?.taxonomy_version || "1.1.0"}
             </span>
           </div>
           <div className="taxonomy-strip">
@@ -701,7 +708,7 @@ export default function Home() {
                       disabled={insufficient}
                     >
                       <option value="">Choose a taxonomy scope…</option>
-                      {taxonomy?.scopes.map((s) => (
+                      {taxonomy?.scopes.filter((s) => s.status !== "deprecated").map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.label} · {s.id}
                         </option>
@@ -724,7 +731,7 @@ export default function Home() {
                       }
                     >
                       {taxonomy?.scopes
-                        .filter((s) => s.id !== scopeId)
+                        .filter((s) => s.id !== scopeId && s.status !== "deprecated")
                         .map((s) => (
                           <option key={s.id} value={s.id}>
                             {s.label} · {s.id}
@@ -867,8 +874,9 @@ export default function Home() {
                   building code.
                 </p>
                 <div className="tax-count">
-                  <b>31</b> scope classes <span>·</span> <b>11</b> lifecycle
-                  labels
+                  <b>{taxonomy?.scopes.filter((s) => s.status !== "deprecated").length ?? "—"}</b>{" "}
+                  scope classes <span>·</span> <b>{taxonomy?.lifecycle.length ?? "—"}</b>{" "}
+                  lifecycle labels
                 </div>
               </div>
             </div>

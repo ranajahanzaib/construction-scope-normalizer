@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "taxonomy_version": "1.0.0",
+  "version": "1.1.0",
+  "taxonomy_version": "1.1.0",
   "use_taxonomy_phrases": true,
   "keyword_rules": [],
   "abstain_phrases": ["no work", "permit void", "permit cancelled", "permit canceled"],
@@ -24,7 +24,7 @@
       "municipality_id": "austin-tx",
       "field": "permit_type",
       "values": ["Mechanical Permit"],
-      "scope_id": "systems.hvac"
+      "scope_id": "systems.mechanical"
     },
     {
       "id": "austin-driveway-permit",
