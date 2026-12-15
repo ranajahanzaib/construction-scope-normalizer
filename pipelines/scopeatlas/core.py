@@ -213,48 +213,10 @@ def record_id(source_id: str, source_record_id: str) -> str:
 
 
 def city_held_out_folds(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Create city folds and remove known duplicate/project-linked training rows."""
-    cities = sorted({str(row.get("municipality_id") or "unknown") for row in records})
+    """Create municipality folds with shared leakage groups removed from training."""
+    from .splits import build_manifest
 
-    def duplicate_key(row: dict[str, Any]) -> str | None:
-        description = normalize_text(
-            row.get("processed_description")
-            or row.get("original_description")
-            or row.get("description")
-            or ""
-        )
-        return hashlib.sha256(description.encode()).hexdigest() if description else None
-
-    folds = []
-    for city in cities:
-        test = [row for row in records if str(row.get("municipality_id") or "unknown") == city]
-        test_ids = {row["record_id"] for row in test}
-        heldout_text = {key for row in test if (key := duplicate_key(row))}
-        heldout_projects = {
-            (str(row.get("municipality_id") or "unknown"), str(row["project_group_id"]))
-            for row in test
-            if row.get("project_group_id")
-        }
-        train, excluded = [], []
-        for row in records:
-            if row["record_id"] in test_ids:
-                continue
-            key = duplicate_key(row)
-            project_key = (
-                str(row.get("municipality_id") or "unknown"),
-                str(row.get("project_group_id")),
-            ) if row.get("project_group_id") else None
-            if (key and key in heldout_text) or (project_key and project_key in heldout_projects):
-                excluded.append(row["record_id"])
-            else:
-                train.append(row["record_id"])
-        folds.append({
-            "held_out_municipality": city,
-            "train_record_ids": train,
-            "test_record_ids": [row["record_id"] for row in test],
-            "excluded_overlap_record_ids": excluded,
-        })
-    return folds
+    return build_manifest(records, "city")["folds"] if records else []
 
 
 def canonicalize(row: dict, source: dict, ingested_at: str | None = None) -> dict:
@@ -289,7 +251,8 @@ def canonicalize(row: dict, source: dict, ingested_at: str | None = None) -> dic
         "processed_description": processed,
         "normalization": {key: value for key, value in normalized.items() if key != "text"},
         "issued_date": row.get(source.get("date_field", "")),
-        "project_group_id": None,
+        "project_group_id": row.get(source.get("project_group_field", "")) or None,
+        "global_project_group_id": row.get(source.get("global_project_group_field", "")) or None,
         "building_use": "unknown",
         "latitude": lat,
         "longitude": lon,

@@ -3,7 +3,17 @@ name = "scopeatlas"
 version = "0.1.0"
 description = "Cross-municipality construction permit scope research platform"
 requires-python = ">=3.11"
-dependencies = ["polars", "pyarrow", "scikit-learn", "httpx", "fastapi", "uvicorn", "pydantic"]
+dependencies = [
+    "polars",
+    "pyarrow",
+    "scikit-learn",
+    "httpx",
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "numpy",
+    "scipy",
+]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]

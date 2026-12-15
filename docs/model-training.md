@@ -23,6 +23,6 @@ The trainer filters for `annotation_status=approved` and rejects files containin
 make evaluate-cross-city ANNOTATIONS=datasets/annotations/approved.jsonl
 ```
 
-Evaluation fits a fresh pipeline for each held-out municipality and excludes exact normalized-description overlaps from training. Folds with insufficient training classes are reported as unavailable. Inspect fold-level support and results before interpreting aggregate scores. See [cross-city evaluation](cross-city-evaluation.md) for leakage precautions.
+Evaluation fits a fresh pipeline for each held-out municipality and excludes linked leakage groups from training. See [split protocols](split-protocols.md) for grouping rules and limitations. Folds with insufficient training classes are reported as unavailable. Inspect fold-level support and results before interpreting aggregate scores. See [cross-city evaluation](cross-city-evaluation.md) for leakage precautions.
 
 The saved baseline is a research artifact. It is not automatically served by the Python or Rust classification endpoints. Record the data snapshot, split manifest, environment and evaluation results in a [model card](model-cards/classifier-template.md) before sharing an artifact.
