@@ -54,7 +54,7 @@ def redact_incidental_pii(text: str | None) -> str:
     return value
 
 
-def extract_entities(text: str) -> list[dict[str, Any]]:
+def _extract_measurements(text: str) -> list[dict[str, Any]]:
     """Return conservative, span-aligned candidates; these are not reviewed facts."""
     value = text or ""
     patterns: list[tuple[str, re.Pattern[str]]] = [
@@ -130,6 +130,14 @@ def extract_entities(text: str) -> list[dict[str, Any]]:
             })
             occupied.append((start, end))
     return sorted(entities, key=lambda e: (e["start_char"], e["end_char"], e["type"]))
+
+
+def extract_entities(text: str, token_model=None, min_confidence=0.75) -> list[dict[str, Any]]:
+    """Return source-aligned measurement and construction candidates."""
+    from .construction_entities import extract_construction_entities
+
+    value = text or ""
+    return extract_construction_entities(value, _extract_measurements(value), token_model, min_confidence)
 
 
 @lru_cache(maxsize=1024)
