@@ -17,6 +17,18 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+export = [
+    "lightgbm>=4.7.0",
+    "onnx>=1.23.2",
+    "onnxmltools>=1.17.0",
+    "onnxruntime>=1.32.0",
+    "skl2onnx>=1.21.0",
+    "tokenizers>=0.22",
+]
+sentence-export = [
+    "sentence-transformers>=6.3.0",
+    "torch",
+]
 
 [project.scripts]
 scopeatlas = "scopeatlas.cli:main"
@@ -31,3 +43,16 @@ packages = ["pipelines/scopeatlas"]
 [tool.pytest.ini_options]
 pythonpath = ["pipelines"]
 testpaths = ["tests"]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[tool.uv.pip]
+index-url = "https://pypi.org/simple"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

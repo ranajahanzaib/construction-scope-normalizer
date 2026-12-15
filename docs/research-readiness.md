@@ -24,4 +24,4 @@ Before reporting scientific results, researchers need a reproducible source snap
 
 ## Not included in the current release
 
-Semantic or transformer models, LightGBM, ONNX inference, Python/Rust parity checks, a connected production Go/PostgreSQL API, production authentication, persisted background jobs, geographic or embedding atlases, and the broader experiment and error-analysis workspaces are not implemented.
+Semantic model training, production ONNX serving, Python/Rust parity checks, a connected production Go/PostgreSQL API, production authentication, persisted background jobs, geographic or embedding atlases, and the broader experiment and error-analysis workspaces are not implemented.

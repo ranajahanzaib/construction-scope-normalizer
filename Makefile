@@ -1,9 +1,9 @@
 PYTHON ?= python3
 UV ?= uv
 
-.PHONY: setup dev api ingest preprocess profile weak-label annotations-export splits train-baselines evaluate evaluate-cross-city benchmark-inference test lint build
+.PHONY: setup dev api ingest preprocess profile weak-label annotations-export splits train-baselines evaluate evaluate-cross-city export-onnx benchmark-inference test lint build
 setup:
-	$(UV) sync --all-extras
+	$(UV) sync --extra dev
 	cd apps/web && pnpm install
 
 dev:
@@ -40,6 +40,10 @@ evaluate:
 
 evaluate-cross-city:
 	@$(UV) run scopeatlas evaluate $(ANNOTATIONS) --group municipality_id
+
+export-onnx:
+	@test -n "$(FAMILY)" -a -n "$(SOURCE)" -a -n "$(CONFIG)" -a -n "$(SAMPLES)" -a -n "$(OUTPUT)" || (echo 'Set FAMILY, SOURCE, CONFIG, SAMPLES and OUTPUT'; exit 1)
+	$(UV) run --extra export $(if $(filter sentence-transformer,$(FAMILY)),--extra sentence-export,) scopeatlas export-onnx --family "$(FAMILY)" --source "$(SOURCE)" --config "$(CONFIG)" --samples "$(SAMPLES)" --output "$(OUTPUT)" $(if $(SOURCE_FORMAT),--source-format "$(SOURCE_FORMAT)",) $(if $(HEAD),--head "$(HEAD)",)
 
 
 benchmark-inference:
