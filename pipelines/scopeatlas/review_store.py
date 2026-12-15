@@ -27,6 +27,7 @@ def connect() -> sqlite3.Connection:
     db = sqlite3.connect(path, timeout=15)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA journal_mode=WAL")
+    db.execute("PRAGMA foreign_keys=ON")
     db.execute("""CREATE TABLE IF NOT EXISTS annotation_history (
       annotation_id TEXT PRIMARY KEY, record_id TEXT NOT NULL, reviewer_id TEXT NOT NULL,
       taxonomy_version TEXT NOT NULL, primary_scope TEXT,
@@ -38,6 +39,43 @@ def connect() -> sqlite3.Connection:
     db.execute(
         "CREATE INDEX IF NOT EXISTS annotation_history_record ON annotation_history(record_id,created_at DESC)"
     )
+    db.executescript("""
+      CREATE TABLE IF NOT EXISTS review_tasks (
+        record_id TEXT PRIMARY KEY, municipality_id TEXT NOT NULL,
+        taxonomy_version TEXT NOT NULL, description TEXT NOT NULL, signals TEXT NOT NULL, created_at TEXT NOT NULL,
+        gold_locked_at TEXT, gold_locked_by TEXT
+      );
+      CREATE TABLE IF NOT EXISTS review_assignments (
+        record_id TEXT NOT NULL REFERENCES review_tasks(record_id),
+        reviewer_id TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('reviewer','adjudicator')),
+        PRIMARY KEY(record_id, reviewer_id)
+      );
+      CREATE TABLE IF NOT EXISTS review_submissions (
+        record_id TEXT NOT NULL, reviewer_id TEXT NOT NULL, payload TEXT NOT NULL,
+        created_at TEXT NOT NULL, PRIMARY KEY(record_id, reviewer_id),
+        FOREIGN KEY(record_id, reviewer_id) REFERENCES review_assignments(record_id, reviewer_id)
+      );
+      CREATE TABLE IF NOT EXISTS review_adjudications (
+        record_id TEXT PRIMARY KEY, reviewer_id TEXT NOT NULL, payload TEXT NOT NULL,
+        reason TEXT NOT NULL, created_at TEXT NOT NULL,
+        FOREIGN KEY(record_id, reviewer_id) REFERENCES review_assignments(record_id, reviewer_id)
+      );
+      CREATE TABLE IF NOT EXISTS review_exports (
+        version TEXT NOT NULL, kind TEXT NOT NULL, document TEXT NOT NULL,
+        PRIMARY KEY(version, kind)
+      );
+      CREATE TABLE IF NOT EXISTS review_training_releases (
+        record_id TEXT PRIMARY KEY, released_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS review_credentials (
+        reviewer_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS review_assignment_changes (
+        change_id INTEGER PRIMARY KEY, record_id TEXT NOT NULL REFERENCES review_tasks(record_id),
+        previous_reviewer TEXT NOT NULL, new_reviewer TEXT NOT NULL, reason TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+    """)
     return db
 
 
@@ -58,6 +96,11 @@ def save_annotation(item: dict[str, Any]) -> dict[str, Any]:
         "created_at": datetime.now(UTC).isoformat(),
     }
     with database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute(
+            "SELECT 1 FROM review_tasks WHERE record_id=?", (saved["record_id"],)
+        ).fetchone():
+            raise ValueError("Managed records require assigned review submissions")
         db.execute(
             """INSERT INTO annotation_history VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
@@ -98,7 +141,9 @@ def serialize(row: sqlite3.Row) -> dict[str, Any]:
 def history(record_id: str, limit: int = 100) -> list[dict[str, Any]]:
     with database() as db:
         found = db.execute(
-            "SELECT * FROM annotation_history WHERE record_id=? ORDER BY created_at DESC LIMIT ?",
+            """SELECT * FROM annotation_history WHERE record_id=?
+               AND NOT EXISTS (SELECT 1 FROM review_tasks t WHERE t.record_id=annotation_history.record_id)
+               ORDER BY created_at DESC LIMIT ?""",
             (record_id, limit),
         ).fetchall()
     return [serialize(row) for row in found]
@@ -107,15 +152,47 @@ def history(record_id: str, limit: int = 100) -> list[dict[str, Any]]:
 def recent(limit: int = 20) -> list[dict[str, Any]]:
     with database() as db:
         found = db.execute(
-            "SELECT * FROM annotation_history ORDER BY created_at DESC LIMIT ?",
+            """SELECT * FROM annotation_history
+               WHERE NOT EXISTS (SELECT 1 FROM review_tasks t WHERE t.record_id=annotation_history.record_id)
+               ORDER BY created_at DESC LIMIT ?""",
             (limit,),
         ).fetchall()
     return [serialize(row) for row in found]
 
 
 def approved_export() -> list[dict[str, Any]]:
+    from .review_workflow import approved_rows, record_training_release
+
     with database() as db:
-        found = db.execute(
-            "SELECT * FROM annotation_history WHERE annotation_status='approved' ORDER BY created_at"
-        ).fetchall()
+        db.execute("BEGIN IMMEDIATE")
+        rows = approved_rows(db)
+        record_training_release(db, rows)
+        return rows
+
+
+def legacy_export():
+    from .review_workflow import record_training_release
+
+    with database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        rows = legacy_approved(db)
+        record_training_release(db, rows)
+        return rows
+
+
+def managed_ids():
+    with database() as db:
+        return {
+            row["record_id"] for row in db.execute("SELECT record_id FROM review_tasks")
+        }
+
+
+def legacy_approved(db):
+    found = db.execute("""
+      SELECT * FROM (
+        SELECT a.*, ROW_NUMBER() OVER (PARTITION BY record_id ORDER BY created_at DESC, annotation_id DESC) AS rank
+        FROM annotation_history a WHERE annotation_status='approved'
+        AND NOT EXISTS (SELECT 1 FROM review_tasks t WHERE t.record_id=a.record_id)
+      ) WHERE rank=1 ORDER BY record_id
+    """).fetchall()
     return [serialize(row) for row in found]

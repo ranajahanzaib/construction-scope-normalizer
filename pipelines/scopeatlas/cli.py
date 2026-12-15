@@ -143,9 +143,13 @@ def main():
     ev.add_argument("annotations", type=Path)
     ev.add_argument("--group", default="municipality_id")
     ex = sub.add_parser("export-reviewed")
-    ex.add_argument(
-        "--output", type=Path, default=ROOT / "datasets/annotations/approved.jsonl"
-    )
+    ex.add_argument("--output", type=Path)
+    ex.add_argument("--version", help="Create or retrieve an immutable dataset snapshot")
+    ex.add_argument("--gold", action="store_true", help="Export locked gold records only")
+    identities = sub.add_parser("review-identity", help="Manage local reviewer credentials")
+    identity_ops = identities.add_subparsers(dest="identity_op", required=True)
+    for name in ("issue", "revoke"):
+        identity_ops.add_parser(name).add_argument("reviewer_id")
     reg = sub.add_parser("registry", help="manage versioned model artifacts")
     reg.add_argument("--path", type=Path, help="SQLite registry path")
     operations = reg.add_subparsers(dest="operation", required=True)
@@ -280,12 +284,47 @@ def main():
     if args.cmd == "sources":
         print(json.dumps(sources(), indent=2))
         return
+    if args.cmd == "review-identity":
+        from .review_workflow import WorkflowError, issue_credential, revoke_credential
+
+        try:
+            if args.identity_op == "issue":
+                print(issue_credential(args.reviewer_id))
+            else:
+                revoke_credential(args.reviewer_id)
+                print("Credential revoked")
+        except WorkflowError as exc:
+            p.error(str(exc))
+        return
     if args.cmd == "export-reviewed":
-        from .review_store import approved_export
+        from .review_store import legacy_export
+        from .review_workflow import WorkflowError, export_jsonl, snapshot_export
+
+        if args.gold and not args.version:
+            p.error("--gold requires --version")
+        if args.version:
+            if args.output and args.output.suffix != ".jsonl":
+                p.error("Versioned exports require a .jsonl output")
+            try:
+                document = snapshot_export(args.version, rows_from_dataset(), args.gold)
+                kind = "gold" if args.gold else "training"
+                out = args.output or ROOT / f"datasets/annotations/{args.version}-{kind}.jsonl"
+                content = export_jsonl(document["items"])
+                out.parent.mkdir(parents=True, exist_ok=True)
+                if out.exists() and out.read_text(encoding="utf-8") != content:
+                    p.error(f"Refusing to overwrite existing export: {out}")
+                if not out.exists():
+                    with out.open("x", encoding="utf-8", newline="\n") as handle:
+                        handle.write(content)
+                write_immutable(out.with_suffix(".manifest.json"), document["manifest"])
+                print(f"Exported {len(document['items'])} records to {out}")
+            except (WorkflowError, ValueError) as exc:
+                p.error(str(exc))
+            return
 
         records = {r.get("record_id"): r for r in rows_from_dataset()}
         exported = []
-        for annotation in approved_export():
+        for annotation in legacy_export():
             permit = records.get(annotation["record_id"])
             if not permit:
                 continue
@@ -297,8 +336,9 @@ def main():
                     "municipality_id": permit.get("municipality_id", "unknown"),
                 }
             )
-        write_rows(args.output, exported)
-        print(f"Exported {len(exported)} approved annotations to {args.output}")
+        out = args.output or ROOT / "datasets/annotations/approved.jsonl"
+        write_rows(out, exported)
+        print(f"Exported {len(exported)} approved annotations to {out}")
         return
     if args.cmd == "ingest":
         out = args.output or ROOT / "datasets/processed" / f"{args.source}.jsonl"
