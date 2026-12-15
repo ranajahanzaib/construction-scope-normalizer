@@ -4,7 +4,7 @@ The local registry stores immutable model manifests and tracks one active model.
 
 ## Register a candidate
 
-Copy [the manifest template](../models/manifests/template.json) and replace every placeholder. Calculate the artifact SHA-256 with `shasum -a 256 path/to/artifact.joblib`. Use the source fingerprint from the split manifest and record the actual dataset and taxonomy versions. Record hyperparameters and calibration settings used in training. The template has no evaluation results and cannot be promoted as written.
+Copy [the manifest template](../models/manifests/template.json) and replace every placeholder. Calculate the artifact SHA-256 with `shasum -a 256 path/to/artifact.joblib`. Use the dataset SHA-256 from the split manifest and record the actual dataset and taxonomy versions. Record hyperparameters and calibration settings used in training. The template has no evaluation results and cannot be promoted as written.
 
 Each evaluation result contains `split_type`, `metric`, `value` and a positive `n`. City-held-out results also require `held_out_municipality`. Use measured results only. The supported split methods are `city_held_out`, `leave-one-municipality-out`, `random`, `temporal`, `grouped` and `other`. Add `parent_model_id` to identify a previously registered ancestor.
 

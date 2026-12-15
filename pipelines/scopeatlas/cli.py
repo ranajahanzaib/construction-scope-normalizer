@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import platform
@@ -18,6 +17,7 @@ from .core import (
 )
 from .ingest import ingest, sources
 from .preprocessing import normalize_with_offsets
+from .splits import FEATURE_SETS, build_manifest, write_immutable
 
 
 def rows(path: Path):
@@ -93,6 +93,17 @@ def main():
     sp.add_argument("input", type=Path)
     sp.add_argument("--output", type=Path)
     sp.add_argument("--seed", type=int, default=1729)
+    sp.add_argument("--method", choices=("city", "random", "grouped-random", "temporal", "adaptation"), default="city")
+    sp.add_argument("--test-fraction", type=float, default=0.2)
+    sp.add_argument("--cutoff", help="First test date for temporal splits (YYYY-MM-DD)")
+    sp.add_argument("--sampling-seeds", type=int, nargs="+")
+    sp.add_argument("--budgets", type=int, nargs="+")
+    se = sub.add_parser("split-evaluate", help="evaluate a fixed split and feature ablations")
+    se.add_argument("input", type=Path)
+    se.add_argument("manifest", type=Path)
+    se.add_argument("--features", nargs="+", choices=FEATURE_SETS, default=FEATURE_SETS)
+    se.add_argument("--embedding-model", help="Provenance of supplied frozen semantic embeddings")
+    se.add_argument("--output", type=Path)
     tr = sub.add_parser("train")
     tr.add_argument("annotations", type=Path)
     tr.add_argument(
@@ -316,20 +327,28 @@ def main():
         return
     if args.cmd == "splits":
         data = rows(args.input)
-        folds = city_held_out_folds(data)
-        out = args.output or ROOT / "datasets/splits/city-held-out.json"
-        split = {
-            "seed": args.seed,
-            "method": "leave-one-municipality-out",
-            "source_fingerprint": hashlib.sha256(args.input.read_bytes()).hexdigest(),
-            "held_out_cities": [fold["held_out_municipality"] for fold in folds],
-            "folds": folds,
-            "grouping": "Exact normalized descriptions are excluded from training when present in the held-out city; linked project groups are excluded within the municipality.",
-            "note": "Split manifest only. All preprocessing, feature selection, calibration and tuning must be fitted within each training fold. Verify upstream project links and near-duplicate templates before scientific use.",
-        }
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(split, indent=2))
-        print(f"Wrote {len(folds)} city-held-out folds to {out}")
+        out = args.output or ROOT / f"datasets/splits/{args.method}-{args.seed}.json"
+        try:
+            split = build_manifest(data, args.method, args.seed, test_fraction=args.test_fraction,
+                                   cutoff=args.cutoff, seeds=args.sampling_seeds, budgets=args.budgets)
+            write_immutable(out, split)
+        except ValueError as exc:
+            p.error(str(exc))
+        print(f"Wrote {len(split['folds'])} folds to {out}")
+        return
+    if args.cmd == "split-evaluate":
+        from .split_evaluation import evaluate_manifest
+
+        try:
+            report = evaluate_manifest(rows(args.input), json.loads(args.manifest.read_text()),
+                                       args.features, args.embedding_model)
+        except ValueError as exc:
+            p.error(str(exc))
+        if args.output:
+            write_immutable(args.output, report)
+            print(f"Wrote evaluation to {args.output}")
+        else:
+            print(json.dumps(report, indent=2))
         return
     if args.cmd in ("train", "evaluate"):
         data = rows(args.annotations)

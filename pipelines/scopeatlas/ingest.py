@@ -30,6 +30,8 @@ def fetch_source(
                 source.get("latitude_field", ""),
                 source.get("longitude_field", ""),
                 source.get("updated_field", ""),
+                source.get("project_group_field", ""),
+                source.get("global_project_group_field", ""),
             ]
         )
     )

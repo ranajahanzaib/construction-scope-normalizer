@@ -56,7 +56,7 @@ make train-baselines ANNOTATIONS=datasets/annotations/approved.jsonl
 make evaluate-cross-city ANNOTATIONS=datasets/annotations/approved.jsonl
 ```
 
-The baseline is a CPU-capable scikit-learn TF-IDF/logistic regression pipeline. Evaluation fits separately for each held-out municipality, and the split manifest records exact normalized-description overlaps excluded from each training fold. Near-duplicate templates, revisions and project links still need source-aware review; no test city should influence feature design, calibration or model selection.
+The baseline is a CPU-capable scikit-learn TF-IDF/logistic regression pipeline. Evaluation fits separately for each held-out municipality, and the split manifest records exact and near matches, numeric templates and known project links excluded from each training fold. These heuristics still need source-aware review; no test city should influence feature design, calibration or model selection.
 
 ## Workspace tour
 

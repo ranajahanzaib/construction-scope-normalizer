@@ -33,7 +33,7 @@ uv run scopeatlas splits datasets/processed/austin-construction-permits.jsonl
 uv run scopeatlas export-reviewed
 ```
 
-Use `--output PATH` to change file destinations. Ingestion accepts JSONL or Parquet output. Weak labeling accepts `--config`, `--gold` and `--report`. Splits accept `--seed`. See [weak supervision](weak-supervision.md) and [human review](human-review.md).
+Use `--output PATH` to change file destinations. Ingestion accepts JSONL or Parquet output. Weak labeling accepts `--config`, `--gold` and `--report`. Splits accept `--seed` and `--method`. See [split protocols](split-protocols.md) for temporal, adaptation and ablation commands. See [weak supervision](weak-supervision.md) and [human review](human-review.md).
 
 The Make targets below accept paths through variables. Quote paths containing spaces when invoking the CLI directly.
 
