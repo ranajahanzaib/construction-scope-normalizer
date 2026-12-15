@@ -46,6 +46,8 @@ The current manifest includes Chicago (`ydr8-5enu`), Seattle (`76t5-zqzr`), Aust
 
 ## Human labels, training and evaluation
 
+Weak supervision supports configurable municipal crosswalks, keyword rules, conflict detection and coverage reports. See [Weak supervision](docs/weak-supervision.md).
+
 Training accepts **approved human annotations only**. The export command joins annotations with processed descriptions and municipality IDs. Weak labels and municipal permit types are not accepted as ground truth.
 
 ```bash

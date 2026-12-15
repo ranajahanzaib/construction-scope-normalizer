@@ -13,7 +13,6 @@ import polars as pl
 from .core import (
     ROOT,
     city_held_out_folds,
-    classify_rules,
     load_taxonomy,
     normalize_text,
 )
@@ -63,6 +62,9 @@ def main():
     w = sub.add_parser("weak-label")
     w.add_argument("input", type=Path)
     w.add_argument("--output", type=Path)
+    w.add_argument("--config", type=Path, help="versioned weak supervision configuration")
+    w.add_argument("--gold", type=Path, help="separate approved human annotations for evaluation")
+    w.add_argument("--report", type=Path, help="coverage and optional quality report")
     sp = sub.add_parser("splits")
     sp.add_argument("input", type=Path)
     sp.add_argument("--output", type=Path)
@@ -107,19 +109,52 @@ def main():
         out = args.output or ROOT / "datasets/processed" / f"{args.source}.jsonl"
         print(f"Wrote {ingest(args.source, out, args.limit)} records to {out}")
         return
-    if args.cmd in ("preprocess", "weak-label"):
+    if args.cmd == "weak-label":
+        from .weak_supervision import (
+            DEFAULT_CONFIG,
+            WeakSupervisor,
+            label_records,
+            labeling_report,
+            load_config,
+        )
+
+        out = args.output or args.input.with_name(args.input.stem + "-weak-labelled.jsonl")
+        report_path = args.report or out.with_suffix(".report.json")
+        config_path = args.config or DEFAULT_CONFIG
+        paths = [args.input, out, report_path, config_path]
+        if args.gold:
+            paths.append(args.gold)
+        if len({path.resolve() for path in paths}) != len(paths):
+            raise SystemExit("Input, output, report, configuration and gold paths must be distinct.")
+        for target in (out, report_path):
+            if (
+                target.is_file()
+                and target.suffix in {".jsonl", ".parquet"}
+                and any("annotation_status" in row or "reviewer_id" in row for row in rows(target))
+            ):
+                raise SystemExit("Refusing to overwrite human annotations.")
+        try:
+            supervisor = WeakSupervisor(load_config(config_path))
+            data = label_records(rows(args.input), supervisor)
+            report = labeling_report(data, rows(args.gold) if args.gold else None)
+        except (ValueError, KeyError, TypeError) as error:
+            raise SystemExit(f"Weak labeling failed: {error}") from error
+        write_rows(out, data)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, indent=2) + "\n")
+        print(f"Wrote {len(data)} weakly labeled records to {out}; report to {report_path}")
+        return
+    if args.cmd == "preprocess":
         data = rows(args.input)
         out = args.output or args.input.with_name(
             args.input.stem
-            + ("-processed" if args.cmd == "preprocess" else "-weak-labelled")
+            + "-processed"
             + ".jsonl"
         )
         for r in data:
             r["processed_description"] = normalize_text(
                 r.get("original_description", "")
             )
-            if args.cmd == "weak-label":
-                r["weak_label"] = classify_rules(r.get("original_description", ""))
         write_rows(out, data)
         print(f"Wrote {len(data)} records to {out}")
         return
@@ -142,6 +177,8 @@ def main():
         return
     if args.cmd in ("train", "evaluate"):
         data = rows(args.annotations)
+        if any("weak_label" in row for row in data):
+            raise SystemExit("Weak labels cannot be used as approved human annotations.")
         data = [
             r
             for r in data
