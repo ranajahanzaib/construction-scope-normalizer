@@ -134,6 +134,27 @@ def main():
     ep.add_argument("--in-domain-report", type=Path)
     ep.add_argument("--plot-dir", type=Path)
     ep.add_argument("--output", type=Path)
+    export = sub.add_parser("export-onnx", help="export and verify a local ONNX bundle")
+    export.add_argument("--family", choices=("classical", "lightgbm", "sentence-transformer"), required=True)
+    export.add_argument("--source", type=Path, required=True)
+    export.add_argument("--source-format", choices=("joblib", "lightgbm-text", "sentence-directory"))
+    export.add_argument("--config", type=Path, required=True)
+    export.add_argument("--samples", type=Path, required=True, help="JSON list of parity samples")
+    export.add_argument("--head", type=Path, help="Trusted classifier head for a sentence encoder")
+    export.add_argument("--output", type=Path, required=True)
+    verify = sub.add_parser("verify-onnx", help="verify bundle checksums")
+    verify.add_argument("bundle", type=Path)
+    predict = sub.add_parser("predict-onnx", help="run a verified bundle on JSON samples")
+    predict.add_argument("bundle", type=Path)
+    predict.add_argument("samples", type=Path)
+    fallback = sub.add_parser("predict-source", help="run a trusted source model")
+    fallback.add_argument("--family", choices=("classical", "lightgbm", "sentence-transformer"), required=True)
+    fallback.add_argument("--source", type=Path, required=True)
+    fallback.add_argument("--source-format", choices=("joblib", "lightgbm-text", "sentence-directory"))
+    fallback.add_argument("--config", type=Path, required=True)
+    fallback.add_argument("--samples", type=Path, required=True)
+    fallback.add_argument("--head", type=Path)
+    fallback.add_argument("--bundle", type=Path, help="verify source hashes against this bundle")
     tr = sub.add_parser("train")
     tr.add_argument("annotations", type=Path)
     tr.add_argument(
@@ -283,6 +304,37 @@ def main():
         return
     if args.cmd == "sources":
         print(json.dumps(sources(), indent=2))
+        return
+    if args.cmd in ("export-onnx", "verify-onnx", "predict-onnx", "predict-source"):
+        from .onnx_export import (
+            export_bundle,
+            predict_bundle,
+            predict_source,
+            verify_bundle,
+        )
+
+        try:
+            if args.cmd == "export-onnx":
+                result = export_bundle(
+                    args.source, args.output, args.family,
+                    json.loads(args.config.read_text()), json.loads(args.samples.read_text()),
+                    source_format=args.source_format, head=args.head,
+                )
+            elif args.cmd == "verify-onnx":
+                result = verify_bundle(args.bundle)
+            else:
+                if args.cmd == "predict-source":
+                    result = predict_source(
+                        args.source, args.family, json.loads(args.config.read_text()),
+                        json.loads(args.samples.read_text()), source_format=args.source_format,
+                        head=args.head, bundle=args.bundle,
+                    )
+                else:
+                    result = predict_bundle(args.bundle, json.loads(args.samples.read_text()))
+                result = {k: v.tolist() if hasattr(v, "tolist") else v for k, v in result.items()}
+            print(json.dumps(result, indent=2))
+        except (ImportError, OSError, ValueError, RuntimeError) as exc:
+            p.error(f"ONNX operation failed: {exc}. See docs/onnx-export.md for dependencies and fallback.")
         return
     if args.cmd == "review-identity":
         from .review_workflow import WorkflowError, issue_credential, revoke_credential

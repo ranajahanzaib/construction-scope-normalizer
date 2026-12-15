@@ -10,9 +10,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --all-extras --locked
-      - run: uv run pytest
-      - run: uv run ruff check pipelines tests scripts
+      - run: uv sync --extra dev --locked
+      - run: uv run --no-sync pytest
+      - run: uv run --no-sync ruff check pipelines tests scripts
+  onnx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra dev --extra export --extra sentence-export --locked
+      - run: uv run --no-sync pytest tests/test_onnx_export.py
+        env:
+          SCOPEATLAS_REQUIRE_ONNX_TESTS: "1"
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
   go:
     runs-on: ubuntu-latest
     steps:
