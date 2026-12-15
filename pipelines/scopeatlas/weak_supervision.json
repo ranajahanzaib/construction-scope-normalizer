@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "use_taxonomy_phrases": true,
+  "keyword_rules": [],
+  "abstain_phrases": ["no work", "permit void", "permit cancelled", "permit canceled"],
+  "crosswalks": [
+    {
+      "id": "austin-electrical-permit",
+      "municipality_id": "austin-tx",
+      "field": "permit_type",
+      "values": ["Electrical Permit"],
+      "scope_id": "systems.electrical"
+    },
+    {
+      "id": "austin-plumbing-permit",
+      "municipality_id": "austin-tx",
+      "field": "permit_type",
+      "values": ["Plumbing Permit"],
+      "scope_id": "systems.plumbing"
+    },
+    {
+      "id": "austin-mechanical-permit",
+      "municipality_id": "austin-tx",
+      "field": "permit_type",
+      "values": ["Mechanical Permit"],
+      "scope_id": "systems.hvac"
+    },
+    {
+      "id": "austin-driveway-permit",
+      "municipality_id": "austin-tx",
+      "field": "permit_type",
+      "values": ["Driveway / Sidewalks"],
+      "scope_id": "site.driveway"
+    },
+    {
+      "id": "chicago-electrical-work",
+      "municipality_id": "chicago-il",
+      "field": "work_type",
+      "values": ["Electrical Work"],
+      "scope_id": "systems.electrical"
+    }
+  ]
+}
