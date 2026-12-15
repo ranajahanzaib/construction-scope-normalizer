@@ -6,10 +6,12 @@ import hashlib
 import json
 import re
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from .core import load_taxonomy, normalize_text
+from .preprocessing import is_negated, normalize_with_offsets, original_span
 
 DEFAULT_CONFIG = Path(__file__).with_name("weak_supervision.json")
 
@@ -65,8 +67,13 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     return config
 
 
+@lru_cache(maxsize=1024)
+def _normalized_phrase(phrase: str) -> str:
+    return normalize_text(phrase)
+
+
 def _matches(text: str, phrase: str) -> list[tuple[int, int]]:
-    phrase = normalize_text(phrase)
+    phrase = _normalized_phrase(phrase)
     if not phrase:
         return []
     return [
@@ -123,11 +130,12 @@ class WeakSupervisor:
             raise ValueError(
                 "weak labeling requires canonical records without annotation or prior weak labels"
             )
-        text = normalize_text(
-            record.get("processed_description")
-            or record.get("original_description")
+        normalized = normalize_with_offsets(
+            record.get("original_description")
             or record.get("description")
+            or record.get("processed_description")
         )
+        text = normalized["text"]
         votes: list[dict] = []
         abstentions: list[dict] = []
         for phrase in self.config["abstain_phrases"]:
@@ -147,15 +155,23 @@ class WeakSupervisor:
                     for a, b, _, _ in hits
                 ):
                     continue
+                span = original_span(normalized["offsets"], start, end)
+                if is_negated(span, normalized["negations"]):
+                    abstentions.append({"rule_id": rule["id"], "evidence": phrase, "reason": "negated"})
+                    continue
                 vote = {
                     "rule_id": rule["id"],
                     "kind": "keyword",
                     "scope_id": rule["scope_id"],
                     "evidence": phrase,
+                    "start_char": span[0],
+                    "end_char": span[1],
                 }
                 if vote not in votes:
                     votes.append(vote)
             for rule in self.config["crosswalks"]:
+                if normalized["negations"]:
+                    continue
                 if record.get("municipality_id") != rule["municipality_id"]:
                     continue
                 allowed = {normalize_text(value) for value in rule["values"]}
