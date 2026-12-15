@@ -67,25 +67,27 @@ The baseline is a CPU-capable scikit-learn TF-IDF/logistic regression pipeline. 
 
 ## Architecture
 
-```text
-Official municipal portals ──> Socrata ingestion ──> canonical JSONL / Parquet
-                                      │                       │
-                                      └── provenance ──> preprocessing / labels
-                                                              │
-                                                reviewed annotations only
-                                                              │
-                                                 train / held-city evaluation
-                                                              │
-     Next.js workspace ──> Python research API      Go gateway ──> Rust rules API
-                                      │                         │
-                                      └──────── PostgreSQL + pgvector schema
+```mermaid
+flowchart TD
+  P[Municipal portals] --> I[Socrata ingestion]
+  I --> C[Canonical JSONL or Parquet]
+  C --> N[Preprocessing]
+  N --> W[Weak labels]
+  C --> A[Human review]
+  A --> E[Approved annotation export]
+  E --> T[Training and held-city evaluation]
+  U[Next.js workspace] --> API[Python research API]
+  API --> C
+  API --> S[Local SQLite review history]
+  G[Go gateway] --> R[Rust rules API]
+  DB[(PostgreSQL schema)]
 ```
 
 The Rust endpoint currently implements an independent deterministic rules service, not ONNX inference. The Go process is a minimal HTTP gateway. PostgreSQL migrations define immutable prediction history, annotations, jobs and pgvector enablement; the initial user-facing API currently uses local JSONL and does not yet connect to PostgreSQL. These boundaries are documented so no live integration is implied.
 
 ## Commands
 
-`make setup`, `make api`, `make test`, `make lint`, `make build`, `make benchmark-inference`; CLI commands for source listing, ingestion, preprocessing, weak-label generation, split manifests, training, and evaluation. `make train-transformer` and `make export-onnx` are intentionally not provided until a supported, validated artifact path exists.
+See the [command reference](docs/commands.md) for setup, ingestion, review, training, evaluation, service commands and checks. The [API reference](docs/api.md) lists routes and request examples.
 
 ## Documentation
 
@@ -94,6 +96,14 @@ The Rust endpoint currently implements an independent deterministic rules servic
 - [Data sources and limitations](docs/data-sources.md)
 - [Taxonomy](docs/taxonomy.md)
 - [Preprocessing and entity candidates](docs/preprocessing.md)
+- [Entity extraction](docs/entity-extraction.md)
+- [Weak supervision](docs/weak-supervision.md)
+- [Model training](docs/model-training.md)
+- [Confidence calibration](docs/confidence-calibration.md)
+- [Inference optimization](docs/inference-optimization.md)
+- [Human review](docs/human-review.md)
+- [Dataset cards](docs/dataset-cards/README.md)
+- [Model card templates](docs/model-cards/README.md)
 - [Training and evaluation protocol](docs/cross-city-evaluation.md)
 - [Annotation format](docs/annotation-guidelines.md)
 - [Deployment](docs/deployment.md)

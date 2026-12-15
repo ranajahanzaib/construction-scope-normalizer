@@ -1,0 +1,77 @@
+# Command reference
+
+Run commands from the repository root unless a directory change is shown. Install `uv`, Node.js, `pnpm`, Go and Rust with Cargo. Docker is needed for the Compose stack.
+
+## Setup and services
+
+```sh
+make setup
+make api                    # Python API on port 8000
+make dev                    # Python API with reload
+cd apps/web && pnpm dev     # Web workspace on port 3000
+```
+
+Run services in separate terminals. To start the full local stack, copy `.env.example` to `.env`, set a unique `POSTGRES_PASSWORD`, then run `docker compose up --build`. Stop it with `docker compose down`. See [deployment](deployment.md).
+
+For separate gateway and rules processes:
+
+```sh
+cd services/inference && cargo run --locked
+cd services/api && go run ./cmd/scopeatlas
+```
+
+Run these from separate terminals starting at the root. The gateway defaults to `http://localhost:8081` for inference. Override with `INFERENCE_URL`. The rules listener uses `INFERENCE_ADDR`, and the gateway uses `API_ADDR`. Set `TAXONOMY_PATH` if the taxonomy file is elsewhere.
+
+## Data and review
+
+```sh
+uv run scopeatlas sources
+uv run scopeatlas ingest austin-construction-permits --limit 1000
+uv run scopeatlas preprocess datasets/processed/austin-construction-permits.jsonl
+uv run scopeatlas weak-label datasets/processed/austin-construction-permits-processed.jsonl
+uv run scopeatlas splits datasets/processed/austin-construction-permits.jsonl
+uv run scopeatlas export-reviewed
+```
+
+Use `--output PATH` to change file destinations. Ingestion accepts JSONL or Parquet output. Weak labeling accepts `--config`, `--gold` and `--report`. Splits accept `--seed`. See [weak supervision](weak-supervision.md) and [human review](human-review.md).
+
+The Make targets below accept paths through variables. Quote paths containing spaces when invoking the CLI directly.
+
+```sh
+make ingest
+make preprocess INPUT=datasets/processed/austin-construction-permits.jsonl
+make profile INPUT=datasets/processed/austin-construction-permits.jsonl
+make weak-label INPUT=datasets/processed/austin-construction-permits-processed.jsonl
+make splits INPUT=datasets/processed/austin-construction-permits.jsonl
+make annotations-export
+```
+
+The standalone export filter keeps approved rows from an existing JSONL file without joining permit descriptions.
+
+```sh
+uv run python scripts/export_annotations.py INPUT.jsonl OUTPUT.jsonl
+```
+
+## Training and checks
+
+```sh
+make train-baselines ANNOTATIONS=datasets/annotations/approved.jsonl
+make evaluate ANNOTATIONS=datasets/annotations/approved.jsonl
+make evaluate-cross-city ANNOTATIONS=datasets/annotations/approved.jsonl
+make benchmark-inference
+make test
+make lint
+make build
+```
+
+Training requires approved examples with at least two classes. Evaluation requires sufficient city and class support. The direct commands are `uv run scopeatlas train ANNOTATIONS` and `uv run scopeatlas evaluate ANNOTATIONS --group municipality_id`. Training accepts `--output`. Use `uv run scopeatlas --help` or `uv run scopeatlas COMMAND --help` for argument details.
+
+The benchmark measures synthetic in-process Python rule timing. Tests cover Python, Go and Rust. Lint includes Python and web checks. Builds compile web, Go and Rust components. Web development also supports `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build` and `pnpm start` from `apps/web`.
+
+## Database query generation
+
+The repository includes PostgreSQL migrations and a sqlc configuration. With sqlc installed, generate Go query bindings using the command below. The generated bindings are intended for integration work and are not used by the current API.
+
+```sh
+sqlc generate -f database/sqlc.yaml
+```
