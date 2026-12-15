@@ -104,6 +104,7 @@ See the [command reference](docs/commands.md) for setup, ingestion, review, trai
 - [Human review](docs/human-review.md)
 - [Dataset cards](docs/dataset-cards/README.md)
 - [Model card templates](docs/model-cards/README.md)
+- [Model registry](docs/model-registry.md)
 - [Training and evaluation protocol](docs/cross-city-evaluation.md)
 - [Annotation format](docs/annotation-guidelines.md)
 - [Deployment](docs/deployment.md)

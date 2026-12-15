@@ -8,6 +8,7 @@ ScopeAtlas provides tools for exploring municipal permit descriptions and prepar
 - Normalize descriptions, generate transparent weak-label candidates, and inspect rule-based classifications.
 - Capture draft and approved human annotations in a local append-only history and export approved labels.
 - Train a CPU-compatible TF-IDF/logistic-regression baseline from approved annotations.
+- Register model artifacts locally, compare recorded results, and manage explicit promotion and rollback.
 - Prepare and run city-held-out evaluation folds with exact normalized description overlaps excluded from each training fold.
 - Explore the source inventory, taxonomy, classification lab, research protocol, and review studio in the web application.
 
