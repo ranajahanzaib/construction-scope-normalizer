@@ -98,6 +98,7 @@ See the [command reference](docs/commands.md) for setup, ingestion, review, trai
 - [Preprocessing and entity candidates](docs/preprocessing.md)
 - [Entity extraction](docs/entity-extraction.md)
 - [Weak supervision](docs/weak-supervision.md)
+- [Cross-municipality terminology](docs/terminology.md)
 - [Model training](docs/model-training.md)
 - [Confidence calibration](docs/confidence-calibration.md)
 - [Inference optimization](docs/inference-optimization.md)
