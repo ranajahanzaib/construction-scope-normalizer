@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import platform
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -81,7 +82,54 @@ def main():
     ex.add_argument(
         "--output", type=Path, default=ROOT / "datasets/annotations/approved.jsonl"
     )
+    reg = sub.add_parser("registry", help="manage versioned model artifacts")
+    reg.add_argument("--path", type=Path, help="SQLite registry path")
+    operations = reg.add_subparsers(dest="operation", required=True)
+    register = operations.add_parser("register")
+    register.add_argument("manifest", type=Path)
+    register.add_argument("--artifact", type=Path, required=True)
+    operations.add_parser("list")
+    operations.add_parser("active")
+    operations.add_parser("history")
+    for name in ("show", "verify", "promote", "rollback"):
+        operation = operations.add_parser(name)
+        operation.add_argument("model_id")
+        if name in {"promote", "rollback"}:
+            operation.add_argument("--actor", required=True)
+            operation.add_argument("--reason", required=True)
+    compare = operations.add_parser("compare")
+    compare.add_argument("left_id")
+    compare.add_argument("right_id")
     args = p.parse_args()
+    if args.cmd == "registry":
+        from .model_registry import ModelManifest, Registry
+
+        registry = Registry(args.path)
+        try:
+            if args.operation == "register":
+                result = registry.register(
+                    ModelManifest.model_validate_json(args.manifest.read_text()), args.artifact
+                )
+            elif args.operation == "list":
+                result = registry.list_models()
+            elif args.operation == "active":
+                result = registry.active()
+            elif args.operation == "history":
+                result = registry.history()
+            elif args.operation == "show":
+                result = registry.get(args.model_id)
+            elif args.operation == "verify":
+                result = registry.verify(args.model_id)
+            elif args.operation == "compare":
+                result = registry.compare(args.left_id, args.right_id)
+            elif args.operation == "promote":
+                result = registry.promote(args.model_id, args.actor, args.reason)
+            else:
+                result = registry.rollback(args.model_id, args.actor, args.reason)
+        except (OSError, ValueError, sqlite3.Error) as error:
+            raise SystemExit(f"Registry operation failed: {error}") from error
+        print(json.dumps(result, indent=2))
+        return
     if args.cmd == "sources":
         print(json.dumps(sources(), indent=2))
         return

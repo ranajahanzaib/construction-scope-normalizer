@@ -68,6 +68,10 @@ Training requires approved examples with at least two classes. Evaluation requir
 
 The benchmark measures synthetic in-process Python rule timing. Tests cover Python, Go and Rust. Lint includes Python and web checks. Builds compile web, Go and Rust components. Web development also supports `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build` and `pnpm start` from `apps/web`.
 
+## Model registry
+
+Use `uv run scopeatlas registry --help` for registration, comparison, promotion, rollback and verification commands. See the [model registry guide](model-registry.md).
+
 ## Database query generation
 
 The repository includes PostgreSQL migrations and a sqlc configuration. With sqlc installed, generate Go query bindings using the command below. The generated bindings are intended for integration work and are not used by the current API.

@@ -1,0 +1,18 @@
+{
+  "model_id": "replace-with-model-id",
+  "model_family": "tfidf-logreg",
+  "model_version": "replace-with-version",
+  "artifact_checksum": "0000000000000000000000000000000000000000000000000000000000000000",
+  "training_dataset_version": "replace-with-snapshot-version",
+  "split_manifest": {
+    "method": "city_held_out",
+    "source_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seed": 1729,
+    "reference": null
+  },
+  "taxonomy_version": "1.0.0",
+  "hyperparameters": {},
+  "evaluation_results": [],
+  "calibration_configuration": {"method": "none"},
+  "parent_model_id": null
+}
