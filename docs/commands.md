@@ -87,3 +87,5 @@ The repository includes PostgreSQL migrations and a sqlc configuration. With sql
 ```sh
 sqlc generate -f database/sqlc.yaml
 ```
+
+For calibration, novelty detection, abstention and evaluation of fixed predictions, see [evaluation](evaluation.md).
