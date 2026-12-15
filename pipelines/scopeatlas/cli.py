@@ -104,6 +104,26 @@ def main():
     se.add_argument("--features", nargs="+", choices=FEATURE_SETS, default=FEATURE_SETS)
     se.add_argument("--embedding-model", help="Provenance of supplied frozen semantic embeddings")
     se.add_argument("--output", type=Path)
+    ep = sub.add_parser(
+        "evaluate-predictions", help="calibrate and evaluate fixed predictions"
+    )
+    ep.add_argument("input", type=Path)
+    ep.add_argument(
+        "--calibration",
+        choices=("none", "temperature", "sigmoid", "isotonic"),
+        default="temperature",
+    )
+    ep.add_argument("--policy", type=Path, help="JSON abstention thresholds")
+    ep.add_argument("--held-out-city")
+    ep.add_argument("--evaluation-role", choices=("in-domain", "held-out-city", "other"))
+    ep.add_argument("--protocol", default="fixed-predictions-v1")
+    ep.add_argument("--group-field", default="project_group_id")
+    ep.add_argument("--bootstrap-repeats", type=int, default=1000)
+    ep.add_argument("--ood-recall", type=float, default=0.95)
+    ep.add_argument("--seed", type=int, default=1729)
+    ep.add_argument("--in-domain-report", type=Path)
+    ep.add_argument("--plot-dir", type=Path)
+    ep.add_argument("--output", type=Path)
     tr = sub.add_parser("train")
     tr.add_argument("annotations", type=Path)
     tr.add_argument(
@@ -336,6 +356,42 @@ def main():
             p.error(str(exc))
         print(f"Wrote {len(split['folds'])} folds to {out}")
         return
+    if args.cmd == "evaluate-predictions":
+        from .evaluation import AbstentionPolicy, evaluate_predictions
+        from .evaluation_metrics import generalization_gap
+        from .evaluation_plots import write_calibration_plots
+
+        try:
+            policy = (
+                AbstentionPolicy(**json.loads(args.policy.read_text()))
+                if args.policy else AbstentionPolicy()
+            )
+            report = evaluate_predictions(
+                rows(args.input),
+                calibration=args.calibration,
+                policy=policy,
+                held_out_city=args.held_out_city,
+                evaluation_role=args.evaluation_role,
+                protocol=args.protocol,
+                group_field=args.group_field,
+                bootstrap_repeats=args.bootstrap_repeats,
+                ood_recall=args.ood_recall,
+                seed=args.seed,
+            )
+            if args.in_domain_report:
+                report["generalization_gap"] = generalization_gap(
+                    json.loads(args.in_domain_report.read_text()), report
+                )
+            if args.plot_dir:
+                write_calibration_plots(report, args.plot_dir)
+            if args.output:
+                write_immutable(args.output, report)
+                print(f"Wrote evaluation to {args.output}")
+            else:
+                print(json.dumps(report, indent=2))
+        except (ValueError, TypeError) as exc:
+            p.error(str(exc))
+        return
     if args.cmd == "split-evaluate":
         from .split_evaluation import evaluate_manifest
 
@@ -413,6 +469,8 @@ def main():
         from sklearn.metrics import classification_report, f1_score
         from sklearn.pipeline import make_pipeline
 
+        from .evaluation_metrics import calibration_metrics, classification_metrics
+
         fold_records = [
             {**row, "municipality_id": row.get(args.group, "unknown")}
             for row in data
@@ -424,6 +482,8 @@ def main():
             )
         indexed = {row["record_id"]: row for row in fold_records}
         evaluated = []
+        probabilities = []
+        classes = sorted({r["scope_id"] for r in data})
         fold_reports = []
         for fold in folds:
             train_rows = [indexed[rid] for rid in fold["train_record_ids"]]
@@ -450,6 +510,12 @@ def main():
                 [row["scope_id"] for row in train_rows],
             )
             predictions = model.predict([row["description"] for row in test_rows])
+            fold_probabilities = model.predict_proba([row["description"] for row in test_rows])
+            fold_index = {c: i for i, c in enumerate(model.classes_)}
+            probabilities.extend(
+                [float(p[fold_index[c]]) if c in fold_index else 0.0 for c in classes]
+                for p in fold_probabilities
+            )
             for row, prediction in zip(test_rows, predictions, strict=True):
                 evaluated.append((row, prediction))
             fold_reports.append({
@@ -468,18 +534,25 @@ def main():
         truth = [row["scope_id"] for row, _ in evaluated]
         pred = [prediction for _, prediction in evaluated]
         report = classification_report(truth, pred, output_dict=True, zero_division=0)
+        taxonomy = load_taxonomy()
+        parents = {
+            x["id"]: x.get("parent")
+            for x in [*taxonomy["scope_groups"], *taxonomy["scopes"]]
+        }
         print(
             json.dumps(
                 {
                     "evaluation": "group-held-out cross-validation",
                     "group_field": args.group,
-                    "macro_f1": f1_score(
-                        [r["scope_id"] for r in data], pred, average="macro"
-                    ),
+                    "macro_f1": f1_score(truth, pred, average="macro", zero_division=0),
                     "n": len(data),
                     "evaluated_n": len(evaluated),
                     "city_folds": fold_reports,
                     "metrics": report,
+                    "classification": classification_metrics(
+                        [[x] for x in truth], [[x] for x in pred], classes, parents
+                    ),
+                    "raw_calibration": calibration_metrics(probabilities, truth, classes),
                 },
                 indent=2,
             )

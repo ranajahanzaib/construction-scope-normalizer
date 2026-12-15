@@ -101,6 +101,7 @@ See the [command reference](docs/commands.md) for setup, ingestion, review, trai
 - [Cross-municipality terminology](docs/terminology.md)
 - [Model training](docs/model-training.md)
 - [Confidence calibration](docs/confidence-calibration.md)
+- [Evaluation and abstention](docs/evaluation.md)
 - [Inference optimization](docs/inference-optimization.md)
 - [Human review](docs/human-review.md)
 - [Dataset cards](docs/dataset-cards/README.md)
