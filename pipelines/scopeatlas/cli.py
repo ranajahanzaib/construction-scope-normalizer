@@ -15,9 +15,9 @@ from .core import (
     ROOT,
     city_held_out_folds,
     load_taxonomy,
-    normalize_text,
 )
 from .ingest import ingest, sources
+from .preprocessing import normalize_with_offsets
 
 
 def rows(path: Path):
@@ -200,9 +200,11 @@ def main():
             + ".jsonl"
         )
         for r in data:
-            r["processed_description"] = normalize_text(
-                r.get("original_description", "")
+            normalized = normalize_with_offsets(
+                r.get("original_description") or r.get("description") or ""
             )
+            r["processed_description"] = normalized["text"]
+            r["normalization"] = {key: value for key, value in normalized.items() if key != "text"}
         write_rows(out, data)
         print(f"Wrote {len(data)} records to {out}")
         return

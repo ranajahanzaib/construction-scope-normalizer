@@ -8,6 +8,6 @@ Each result includes `text`, `start_char`, `end_char`, the parsed number, origin
 uv run python -c 'from scopeatlas.core import extract_entities; print(extract_entities("Replace 1,250 sq. ft. roof"))'
 ```
 
-The extractor also flags nearby negation, uncertainty and existing-condition cues. These checks are local text heuristics and can miss or misread context. A span is evidence for review, not a verified measurement. Check `description[start_char:end_char]` before highlighting. Normalized descriptions have different offsets and do not currently carry an offset map.
+The extractor also flags nearby negation, uncertainty and existing-condition cues. These checks are local text heuristics and can miss or misread context. A span is evidence for review, not a verified measurement. Check `description[start_char:end_char]` before highlighting. Normalized descriptions carry a source offset map in the preprocessing output. See [preprocessing](preprocessing.md) for the mapping contract.
 
 Review the original span and surrounding clause before using a value. Avoid treating negated or existing measurements as proposed work. Overlapping generic length matches are suppressed when a more specific match covers them. Unsupported units and nonnumeric entities may be missed. See [preprocessing](preprocessing.md) for privacy limits.

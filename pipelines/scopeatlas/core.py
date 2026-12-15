@@ -3,10 +3,17 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import unicodedata
 from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+from .preprocessing import (
+    is_negated,
+    normalize_text,
+    normalize_with_offsets,
+    original_span,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 TAXONOMY_PATH = ROOT / "taxonomy/versions/1.0.0.json"
@@ -22,17 +29,6 @@ def load_taxonomy(path: Path = TAXONOMY_PATH) -> dict[str, Any]:
         if not node.get("label") or not node.get("lifecycle"):
             raise ValueError(f"incomplete taxonomy node: {node.get('id')}")
     return data
-
-
-def normalize_text(text: str | None) -> str:
-    value = unicodedata.normalize("NFKC", text or "").lower()
-    value = re.sub(r"(?<!\w)w/o(?!\w)", "without", value)
-    value = re.sub(r"(?<!\w)w/(?!\w)", "with", value)
-    value = re.sub(r"(?<!\w)(?:approx|aprx)\.?(?=\s|$)", "approximately", value)
-    value = re.sub(r"\b(?:hvac)\b", "heating ventilation air conditioning", value)
-    value = re.sub(r"\b(?:reroof)\b", "re-roof", value)
-    value = re.sub(r"[^\w.#+/-]+", " ", value)
-    return re.sub(r"\s+", " ", value).strip()
 
 
 _PII = [
@@ -134,18 +130,32 @@ def extract_entities(text: str) -> list[dict[str, Any]]:
     return sorted(entities, key=lambda e: (e["start_char"], e["end_char"], e["type"]))
 
 
+@lru_cache(maxsize=1024)
+def _normalized_term(term: str) -> str:
+    return normalize_text(term)
+
+
 def classify_rules(description: str, taxonomy: dict | None = None) -> dict[str, Any]:
     taxonomy = taxonomy or load_taxonomy()
-    clean = normalize_text(description)
+    normalized = normalize_with_offsets(description)
+    clean = normalized["text"]
     candidates = []
+    evidence_spans = []
     for node in taxonomy["scopes"]:
-        matches = [
-            term
-            for term in node["terms"]
-            if re.search(
-                r"(?<!\w)" + re.escape(normalize_text(term)) + r"(?!\w)", clean
-            )
-        ]
+        matches = []
+        for term in node["terms"]:
+            phrase = _normalized_term(term)
+            if not phrase:
+                continue
+            for match in re.finditer(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", clean):
+                span = original_span(normalized["offsets"], *match.span())
+                negated = is_negated(span, normalized["negations"])
+                evidence_spans.append({
+                    "scope_id": node["id"], "term": term,
+                    "start_char": span[0], "end_char": span[1], "negated": negated,
+                })
+                if not negated and term not in matches:
+                    matches.append(term)
         if matches:
             candidates.append((node, max(len(x) for x in matches), matches))
     candidates.sort(key=lambda item: (-item[1], item[0]["id"]))
@@ -191,6 +201,8 @@ def classify_rules(description: str, taxonomy: dict | None = None) -> dict[str, 
         "taxonomy_version": taxonomy["taxonomy_version"],
         "extracted_entities": extract_entities(description),
         "evidence_terms": signals,
+        "evidence_spans": evidence_spans,
+        "scope_segments": normalized["segments"],
     }
 
 
@@ -250,7 +262,8 @@ def canonicalize(row: dict, source: dict, ingested_at: str | None = None) -> dic
     original = " ".join(
         str(row.get(k) or "").strip() for k in desc_fields if row.get(k)
     )
-    processed = normalize_text(redact_incidental_pii(original))
+    normalized = normalize_with_offsets(original)
+    processed = normalized["text"]
     permit_types = [
         str(row[k]).strip()
         for k in source.get("permit_type_fields", source.get("type_fields", []))
@@ -272,6 +285,7 @@ def canonicalize(row: dict, source: dict, ingested_at: str | None = None) -> dic
         "source_work_type": " | ".join(work_types),
         "original_description": original,
         "processed_description": processed,
+        "normalization": {key: value for key, value in normalized.items() if key != "text"},
         "issued_date": row.get(source.get("date_field", "")),
         "project_group_id": None,
         "building_use": "unknown",
