@@ -127,12 +127,14 @@ def main():
     if args.cmd == "taxonomy":
         from .taxonomy_schema import (
             CURRENT_VERSION,
-            ROOT as TAXONOMY_ROOT,
             migrate_annotations,
             migrate_scopes,
             migration_plan,
             read_version,
             schema_document,
+        )
+        from .taxonomy_schema import (
+            ROOT as TAXONOMY_ROOT,
         )
 
         try:

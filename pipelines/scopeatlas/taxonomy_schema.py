@@ -282,7 +282,7 @@ def migrate_annotations(
     """Migrate annotation rows after resolving ambiguous scopes per record."""
     spec = migration_plan(source, target, migration)
     if not isinstance(resolutions, dict):
-        raise ValueError(
+        raise TypeError(
             "Annotation resolutions must be an object keyed by annotation ID"
         )
     migrated, unresolved, seen = [], [], set()
@@ -348,7 +348,7 @@ def migrate_annotations(
             )
         history = row.get("taxonomy_migrations", [])
         if not isinstance(history, list):
-            raise ValueError(f"Invalid migration history for {rid}")
+            raise TypeError(f"Invalid migration history for {rid}")
         updated["taxonomy_migrations"] = [
             *history,
             {
