@@ -76,6 +76,16 @@ def main():
     pr = sub.add_parser("preprocess")
     pr.add_argument("input", type=Path)
     pr.add_argument("--output", type=Path)
+    entities = sub.add_parser("entities", help="train or apply construction entity tagging")
+    entity_ops = entities.add_subparsers(dest="entity_op", required=True)
+    entity_train = entity_ops.add_parser("train")
+    entity_train.add_argument("input", type=Path)
+    entity_train.add_argument("--output", type=Path, required=True)
+    entity_extract = entity_ops.add_parser("extract")
+    entity_extract.add_argument("input", type=Path)
+    entity_extract.add_argument("--model", type=Path, help="Trusted local token-tagger artifact")
+    entity_extract.add_argument("--min-confidence", type=float, default=0.75)
+    entity_extract.add_argument("--output", type=Path)
     w = sub.add_parser("weak-label")
     w.add_argument("input", type=Path)
     w.add_argument("--output", type=Path)
@@ -328,6 +338,46 @@ def main():
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, indent=2) + "\n")
         print(f"Wrote {len(data)} weakly labeled records to {out}; report to {report_path}")
+        return
+    if args.cmd == "entities":
+        import joblib
+
+        from .core import extract_entities
+        from .entity_tagger import EntityTagger
+
+        data = rows(args.input)
+        try:
+            if args.entity_op == "train":
+                model = EntityTagger().fit(data)
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                joblib.dump(model, args.output)
+                print(f"Wrote token tagger to {args.output}")
+            else:
+                model = joblib.load(args.model) if args.model else None
+                if model is not None and (
+                    not isinstance(model, EntityTagger) or model.format_version != 1
+                ):
+                    raise ValueError("Unsupported entity tagger artifact")
+                results = []
+                for row in data:
+                    text = (row.get("text") or row.get("original_description")
+                            or row.get("description") or row.get("processed_description"))
+                    if not isinstance(text, str):
+                        raise TypeError("Each record requires source text")
+                    results.append({
+                        **row,
+                        "extracted_entities": extract_entities(
+                            text, token_model=model, min_confidence=args.min_confidence
+                        ),
+                    })
+                if args.output:
+                    write_rows(args.output, results)
+                    print(f"Wrote {len(results)} records to {args.output}")
+                else:
+                    for row in results:
+                        print(json.dumps(row, ensure_ascii=False))
+        except (ValueError, TypeError, KeyError) as exc:
+            p.error(str(exc))
         return
     if args.cmd == "preprocess":
         data = rows(args.input)

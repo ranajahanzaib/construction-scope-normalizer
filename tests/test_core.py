@@ -62,7 +62,7 @@ def test_entity_candidates_preserve_original_offsets_and_normalize_units():
 def test_entity_candidates_mark_negation_uncertainty_and_existing_context():
     text = "No work on existing 20 ft. pipe; possible 4 kW unit."
     entities = extract_entities(text)
-    length, power = entities
+    length, power = [e for e in entities if e["type"] in ("length", "power")]
     assert length["negated"] is True
     assert length["condition"] == "existing"
     assert length["normalized_value"] == pytest.approx(6.096)

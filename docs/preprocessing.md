@@ -36,4 +36,4 @@ The segmentation and negation rules are heuristics. Complex clauses, implicit ex
 
 ## Entity candidates
 
-Entity extraction operates on the original request text. It returns candidate spans for area, length, counts, current, power and dollar amounts with normalized units and limited context flags. Check `description[start_char:end_char]` before highlighting. See [entity extraction](entity-extraction.md) for details.
+Entity extraction operates on the original request text. It returns candidate spans for construction terminology and measurements with source offsets, normalized values where applicable, and context flags. Check `description[start_char:end_char]` before highlighting. See [entity extraction](entity-extraction.md) for details.

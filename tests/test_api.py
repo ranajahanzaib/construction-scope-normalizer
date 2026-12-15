@@ -20,6 +20,10 @@ def test_classification_route_returns_evidence_and_discloses_weak_label():
     assert result["primary_scope"]["scope_id"] == "envelope.roofing"
     assert result["review_status"] == "unreviewed_heuristic"
     assert result["evidence_terms"]
+    assert any(
+        e["type"] == "building_component" and e["text"] == "roof covering"
+        for e in result["extracted_entities"]
+    )
 
 
 def test_classification_route_rejects_empty_or_oversized_text():
