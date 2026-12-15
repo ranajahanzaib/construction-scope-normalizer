@@ -66,6 +66,13 @@ def main():
     w.add_argument("--config", type=Path, help="versioned weak supervision configuration")
     w.add_argument("--gold", type=Path, help="separate approved human annotations for evaluation")
     w.add_argument("--report", type=Path, help="coverage and optional quality report")
+    terminology = sub.add_parser("terminology", help="compare terminology across municipalities")
+    terminology.add_argument("input", type=Path)
+    terminology.add_argument("--output", type=Path, help="write JSON report instead of stdout")
+    terminology.add_argument("--config", type=Path, help="versioned terminology dictionary")
+    terminology.add_argument("--limit", type=int, default=50, help="maximum results per category")
+    terminology.add_argument("--threshold", type=float, default=0.65, help="minimum cosine similarity")
+    terminology.add_argument("--min-support", type=int, default=2, help="minimum document support")
     sp = sub.add_parser("splits")
     sp.add_argument("input", type=Path)
     sp.add_argument("--output", type=Path)
@@ -101,6 +108,26 @@ def main():
     compare.add_argument("left_id")
     compare.add_argument("right_id")
     args = p.parse_args()
+    if args.cmd == "terminology":
+        from .terminology import DEFAULT_CONFIG, analyze, load_config
+
+        config_path = args.config or DEFAULT_CONFIG
+        if args.output and args.output.resolve() in {args.input.resolve(), config_path.resolve()}:
+            raise SystemExit("Report output must differ from input and configuration.")
+        try:
+            report = analyze(
+                rows(args.input), load_config(config_path), limit=args.limit,
+                threshold=args.threshold, min_support=args.min_support,
+            )
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SystemExit(f"Terminology analysis failed: {error}") from error
+        output = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(output)
+        else:
+            print(output, end="")
+        return
     if args.cmd == "registry":
         from .model_registry import ModelManifest, Registry
 

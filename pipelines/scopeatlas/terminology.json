@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "aliases": [
+    {"scope_id": "systems.electrical", "phrases": ["rewire", "rewiring", "electrical panel", "electrical service"]},
+    {"scope_id": "systems.plumbing", "phrases": ["pipe repair", "piping repair", "sanitary plumbing"]},
+    {"scope_id": "systems.hvac", "phrases": ["heat ventilation air conditioning", "air conditioner", "mechanical equipment"]},
+    {"scope_id": "envelope.roofing", "phrases": ["roofing", "roof replacement", "roof repair"]},
+    {"scope_id": "renovation.interior", "phrases": ["interior remodel", "interior renovation", "tenant fit out"]},
+    {"scope_id": "energy.solar", "phrases": ["solar panels", "photovoltaic system", "pv system"]}
+  ],
+  "abbreviations": {
+    "ALT": "alteration",
+    "ELEC": "electrical",
+    "PLBG": "plumbing",
+    "MECH": "mechanical",
+    "SFR": "single family residence",
+    "ADU": "accessory dwelling unit",
+    "HVAC": "heating ventilation air conditioning",
+    "SF": "square feet",
+    "PV": "photovoltaic"
+  }
+}
