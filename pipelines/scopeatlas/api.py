@@ -2,16 +2,19 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 from pathlib import Path
 from typing import Any
 
 import polars as pl
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 
+from . import review_workflow as workflow
 from .core import ROOT, classify_rules, load_taxonomy
-from .review_store import approved_export, history, recent, save_annotation
+from .preprocessing import normalize_text
+from .review_store import history, legacy_export, managed_ids, recent, save_annotation
 
 app = FastAPI(
     title="ScopeAtlas API",
@@ -23,7 +26,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
     allow_credentials=False,
 )
 
@@ -48,6 +51,86 @@ class AnnotationRequest(BaseModel):
         if not self.insufficient_information and not self.primary_scope:
             raise ValueError("Choose a primary scope or mark the record insufficient")
         return self
+
+
+class ReviewTaskRequest(BaseModel):
+    record_id: str = Field(min_length=1, max_length=200)
+    reviewers: list[str] = Field(min_length=2, max_length=2)
+    adjudicator: str = Field(min_length=1, max_length=120)
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    novelty: float | None = Field(default=None, ge=0, le=1)
+    disagreement: float | None = Field(default=None, ge=0, le=1)
+    conflict: bool | None = None
+    category: str | None = Field(default=None, max_length=120)
+
+
+class ReviewerAction(BaseModel):
+    reviewer_id: str = Field(min_length=1, max_length=120)
+
+
+class ReassignmentRequest(BaseModel):
+    previous_reviewer: str = Field(min_length=1, max_length=120)
+    new_reviewer: str = Field(min_length=1, max_length=120)
+    reason: str = Field(min_length=1, max_length=4000)
+
+
+class AdjudicationRequest(AnnotationRequest):
+    reason: str = Field(min_length=1, max_length=4000)
+
+
+class ReviewExportRequest(BaseModel):
+    version: str = Field(min_length=1, max_length=80)
+    gold: bool = False
+
+
+def _workflow(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except workflow.WorkflowError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+
+def _bearer(authorization):
+    if (
+        not authorization
+        or not authorization.startswith("Bearer ")
+        or not authorization[7:]
+    ):
+        raise HTTPException(status_code=401, detail="Bearer credential required")
+    return authorization[7:]
+
+
+def _reviewer(authorization: str | None = Header(default=None)):
+    reviewer = workflow.authenticate(_bearer(authorization))
+    if reviewer is None:
+        raise HTTPException(status_code=401, detail="Invalid reviewer credential")
+    return reviewer
+
+
+def _admin(authorization: str | None = Header(default=None)):
+    expected = os.getenv("SCOPEATLAS_REVIEW_ADMIN_TOKEN", "")
+    if len(expected) < 32:
+        raise HTTPException(
+            status_code=503, detail="Review administration is not configured"
+        )
+    if not secrets.compare_digest(_bearer(authorization).encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Invalid administration credential")
+
+
+def _same_reviewer(requested, authenticated):
+    if requested != authenticated:
+        raise HTTPException(
+            status_code=403, detail="Reviewer identity does not match credential"
+        )
+
+
+def _permit(record_id):
+    record = next((r for r in _records() if r.get("record_id") == record_id), None)
+    if record is None:
+        raise HTTPException(
+            status_code=404, detail="Permit record not found in the ingested dataset"
+        )
+    return record
 
 
 def _dataset_files() -> list[Path]:
@@ -131,7 +214,8 @@ def permits(
     municipality_id: str | None = None,
     query: str = Query(default="", max_length=300),
 ):
-    records = _records()
+    protected = managed_ids()
+    records = [r for r in _records() if r.get("record_id") not in protected]
     needle = query.casefold().strip()
     matching = [
         _public_permit(row)
@@ -160,11 +244,12 @@ def permit_reviews(record_id: str):
     return {"items": history(record_id)}
 
 
-@app.post("/api/v1/reviews")
-def create_review(request: AnnotationRequest):
+def _validated_annotation(request: AnnotationRequest, require_permit=True):
     taxonomy = load_taxonomy()
     scope_ids = {
-        item["id"] for item in taxonomy["scopes"] if item.get("status", "active") == "active"
+        item["id"]
+        for item in taxonomy["scopes"]
+        if item.get("status", "active") == "active"
     }
     trade_ids = set(taxonomy["trades"])
     if request.primary_scope is not None and request.primary_scope not in scope_ids:
@@ -173,21 +258,162 @@ def create_review(request: AnnotationRequest):
         raise HTTPException(status_code=422, detail="Unknown secondary taxonomy scope")
     if any(trade not in trade_ids for trade in request.trades):
         raise HTTPException(status_code=422, detail="Unknown trade label")
-    if request.record_id not in {r.get("record_id") for r in _records()}:
-        raise HTTPException(
-            status_code=404, detail="Permit record not found in the ingested dataset"
-        )
+    if require_permit:
+        _permit(request.record_id)
     if request.insufficient_information:
         request.primary_scope = None
         request.secondary_scopes = []
-    return save_annotation(
-        {**request.model_dump(), "taxonomy_version": taxonomy["taxonomy_version"]}
+    return {
+        **request.model_dump(exclude={"reason"}),
+        "taxonomy_version": taxonomy["taxonomy_version"],
+    }
+
+
+@app.post("/api/v1/reviews")
+def create_review(request: AnnotationRequest):
+    payload = _validated_annotation(request)
+    try:
+        return save_annotation(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/review-tasks", dependencies=[Depends(_admin)])
+def create_review_task(request: ReviewTaskRequest):
+    permit = _permit(request.record_id)
+    taxonomy = load_taxonomy()
+    if request.category and request.category not in {
+        s["id"] for s in taxonomy["scopes"]
+    }:
+        raise HTTPException(status_code=422, detail="Unknown priority category")
+    description = permit.get("processed_description") or normalize_text(
+        permit.get("original_description") or permit.get("description") or ""
+    )
+    if not description:
+        raise HTTPException(
+            status_code=422, detail="A review task requires a description"
+        )
+    signals = request.model_dump(
+        include={"confidence", "novelty", "disagreement", "conflict", "category"}
+    )
+    return _workflow(
+        workflow.create_task,
+        request.record_id,
+        str(permit.get("municipality_id") or "unknown"),
+        description,
+        taxonomy["taxonomy_version"],
+        request.reviewers,
+        request.adjudicator,
+        signals,
+    )
+
+
+@app.get("/api/v1/review-queue", dependencies=[Depends(_admin)])
+def review_queue():
+    return workflow.queue()
+
+
+@app.get("/api/v1/review-agreement", dependencies=[Depends(_admin)])
+def review_agreement():
+    return workflow.agreement()
+
+
+@app.get("/api/v1/review-tasks")
+def assigned_tasks(
+    reviewer_id: str = Query(min_length=1, max_length=120),
+    pending_only: bool = True,
+    authenticated: str = Depends(_reviewer),
+):
+    _same_reviewer(reviewer_id, authenticated)
+    tasks = workflow.queue(reviewer_id)
+    items = []
+    for task in tasks:
+        item = _workflow(workflow.blind_task, task["record_id"], reviewer_id, False)
+        if pending_only and (
+            item["submitted"]
+            or task["status"] in ("gold_locked", "adjudicated")
+            or (item["role"] == "adjudicator" and task["status"] == "awaiting_reviews")
+        ):
+            continue
+        items.append(item)
+    return {"items": items}
+
+
+@app.get("/api/v1/review-tasks/{record_id}")
+def assigned_task(
+    record_id: str,
+    reviewer_id: str = Query(min_length=1, max_length=120),
+    authenticated: str = Depends(_reviewer),
+):
+    _same_reviewer(reviewer_id, authenticated)
+    return _workflow(workflow.blind_task, record_id, reviewer_id)
+
+
+@app.post("/api/v1/review-tasks/{record_id}/submissions")
+def submit_review(
+    record_id: str, request: AnnotationRequest, authenticated: str = Depends(_reviewer)
+):
+    _same_reviewer(request.reviewer_id, authenticated)
+    if record_id != request.record_id:
+        raise HTTPException(status_code=422, detail="Record IDs differ")
+    payload = _validated_annotation(request, require_permit=False)
+    return _workflow(workflow.submit, record_id, request.reviewer_id, payload)
+
+
+@app.post("/api/v1/review-tasks/{record_id}/reassign", dependencies=[Depends(_admin)])
+def reassign_review(record_id: str, request: ReassignmentRequest):
+    return _workflow(
+        workflow.reassign,
+        record_id,
+        request.previous_reviewer,
+        request.new_reviewer,
+        request.reason,
+    )
+
+
+@app.get("/api/v1/review-tasks/{record_id}/adjudication")
+def view_adjudication(
+    record_id: str,
+    reviewer_id: str = Query(min_length=1, max_length=120),
+    authenticated: str = Depends(_reviewer),
+):
+    _same_reviewer(reviewer_id, authenticated)
+    return _workflow(workflow.adjudication_view, record_id, reviewer_id)
+
+
+@app.post("/api/v1/review-tasks/{record_id}/adjudication")
+def adjudicate_review(
+    record_id: str,
+    request: AdjudicationRequest,
+    authenticated: str = Depends(_reviewer),
+):
+    _same_reviewer(request.reviewer_id, authenticated)
+    if record_id != request.record_id:
+        raise HTTPException(status_code=422, detail="Record IDs differ")
+    payload = _validated_annotation(request, require_permit=False)
+    return _workflow(
+        workflow.adjudicate, record_id, request.reviewer_id, payload, request.reason
+    )
+
+
+@app.post("/api/v1/review-tasks/{record_id}/lock-gold")
+def lock_gold(
+    record_id: str, request: ReviewerAction, authenticated: str = Depends(_reviewer)
+):
+    _same_reviewer(request.reviewer_id, authenticated)
+    return _workflow(workflow.lock_gold, record_id, request.reviewer_id)
+
+
+@app.post("/api/v1/review-exports", dependencies=[Depends(_admin)])
+def create_review_export(request: ReviewExportRequest):
+    return _workflow(
+        workflow.snapshot_export, request.version, _records(), request.gold
     )
 
 
 @app.get("/api/v1/reviews/export")
 def export_reviews():
     return {
-        "annotation_status": "approved human annotations only",
-        "items": approved_export(),
+        "annotation_status": "approved legacy annotations only",
+        "items": legacy_export(),
     }

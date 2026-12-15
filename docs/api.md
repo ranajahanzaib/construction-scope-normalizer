@@ -14,7 +14,16 @@ The local Python research API runs on port 8000 with `make api`. Interactive req
 | `GET /api/v1/reviews` | Recent annotation history. Accepts `limit` (1–100). |
 | `GET /api/v1/permits/{record_id}/reviews` | History for a permit. |
 | `POST /api/v1/reviews` | Append a draft or approved annotation for an existing permit. |
-| `GET /api/v1/reviews/export` | Return approved annotation history. The CLI export also joins permit descriptions. |
+| `POST /api/v1/review-tasks` | Admin: create an assigned review task. |
+| `GET /api/v1/review-tasks?reviewer_id=...` | Reviewer: prioritized blind assignments. |
+| `GET /api/v1/review-tasks/{record_id}` | Reviewer: frozen blind description. |
+| `POST /api/v1/review-tasks/{record_id}/submissions` | Reviewer: submit an independent annotation. |
+| `POST /api/v1/review-tasks/{record_id}/reassign` | Admin: replace an unsubmitted assignment. |
+| `GET, POST /api/v1/review-tasks/{record_id}/adjudication` | Assigned adjudicator: inspect or resolve submissions. |
+| `POST /api/v1/review-tasks/{record_id}/lock-gold` | Assigned adjudicator: lock a resolved record. |
+| `GET /api/v1/review-queue; GET /api/v1/review-agreement` | Admin: priority factors and agreement. |
+| `POST /api/v1/review-exports` | Admin: create or retrieve a versioned snapshot. |
+| `GET /api/v1/reviews/export` | Return approved legacy annotations. Managed review exports use the versioned endpoint. |
 
 ```sh
 curl -s http://localhost:8000/health
@@ -34,7 +43,7 @@ curl -s http://localhost:8000/api/v1/reviews \
   -d '{"record_id":"REPLACE_WITH_RECORD_ID","reviewer_id":"local-reviewer","primary_scope":"envelope.roofing","annotation_status":"draft"}'
 ```
 
-The local API has no authentication or authorization. Reviewer IDs are caller-supplied. Keep it on a trusted local network.
+Legacy routes are intended for trusted local use and accept caller-supplied reviewer IDs. The managed review routes require bearer credentials. See [human review](human-review.md) for credential setup and the assignment, adjudication, gold-lock and versioned export endpoints.
 
 ## Gateway and rules service
 

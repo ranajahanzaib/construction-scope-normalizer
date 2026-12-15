@@ -11,6 +11,7 @@ ScopeAtlas provides tools for exploring municipal permit descriptions and prepar
 - Register model artifacts locally, compare recorded results, and manage explicit promotion and rollback.
 - Prepare and run city-held-out evaluation folds with known leakage groups excluded from each training fold.
 - Calibrate supplied probabilities and evaluate novelty, abstention and classification metrics using separate partitions.
+- Manage independent review assignments, adjudication, gold locking and versioned exports locally.
 - Explore the source inventory, taxonomy, classification lab, research protocol, and review studio in the web application.
 
 The Go gateway, Rust rules service, Python API, and PostgreSQL schema are separate components. The web application currently uses the Python API; permit, prediction, annotation, and job persistence is not integrated with PostgreSQL.
@@ -23,4 +24,4 @@ Before reporting scientific results, researchers need a reproducible source snap
 
 ## Not included in the current release
 
-Semantic or transformer models, LightGBM, ONNX inference, Python/Rust parity checks, a connected production Go/PostgreSQL API, authentication, persisted background jobs, adjudication, reviewer agreement, geographic or embedding atlases, and the broader experiment and error-analysis workspaces are not implemented.
+Semantic or transformer models, LightGBM, ONNX inference, Python/Rust parity checks, a connected production Go/PostgreSQL API, production authentication, persisted background jobs, geographic or embedding atlases, and the broader experiment and error-analysis workspaces are not implemented.
