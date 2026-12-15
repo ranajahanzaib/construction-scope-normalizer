@@ -14,20 +14,22 @@ from .preprocessing import (
     normalize_with_offsets,
     original_span,
 )
+from .taxonomy_schema import CURRENT_VERSION, scope_terms, validate_document
 
 ROOT = Path(__file__).resolve().parents[2]
-TAXONOMY_PATH = ROOT / "taxonomy/versions/1.0.0.json"
+TAXONOMY_PATH = ROOT / f"taxonomy/versions/{CURRENT_VERSION}.json"
 SOURCES_PATH = ROOT / "datasets/manifests/sources.json"
 
 
+@lru_cache(maxsize=8)
+def _validate_taxonomy_text(text: str) -> None:
+    validate_document(json.loads(text))
+
+
 def load_taxonomy(path: Path = TAXONOMY_PATH) -> dict[str, Any]:
-    data = json.loads(path.read_text())
-    ids = [x["id"] for x in data["scopes"]]
-    if len(ids) != len(set(ids)) or "other.unknown" not in ids:
-        raise ValueError("taxonomy IDs must be unique and include other.unknown")
-    for node in data["scopes"]:
-        if not node.get("label") or not node.get("lifecycle"):
-            raise ValueError(f"incomplete taxonomy node: {node.get('id')}")
+    text = path.read_text()
+    _validate_taxonomy_text(text)
+    data = json.loads(text)
     return data
 
 
@@ -143,7 +145,7 @@ def classify_rules(description: str, taxonomy: dict | None = None) -> dict[str, 
     evidence_spans = []
     for node in taxonomy["scopes"]:
         matches = []
-        for term in node["terms"]:
+        for term in scope_terms(node):
             phrase = _normalized_term(term)
             if not phrase:
                 continue

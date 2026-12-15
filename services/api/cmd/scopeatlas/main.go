@@ -39,7 +39,7 @@ func main() {
 	router.Get("/api/v1/taxonomy", func(w http.ResponseWriter, r *http.Request) {
 		path := os.Getenv("TAXONOMY_PATH")
 		if path == "" {
-			path = "../../taxonomy/versions/1.0.0.json"
+			path = "../../taxonomy/versions/1.1.0.json"
 		}
 		http.ServeFile(w, r, path)
 	})

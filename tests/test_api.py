@@ -8,7 +8,7 @@ def test_health_and_taxonomy_routes():
     assert client.get("/health").json()["status"] == "ok"
     response = client.get("/api/v1/taxonomy")
     assert response.status_code == 200
-    assert response.json()["taxonomy_version"] == "1.0.0"
+    assert response.json()["taxonomy_version"] == "1.1.0"
 
 
 def test_classification_route_returns_evidence_and_discloses_weak_label():

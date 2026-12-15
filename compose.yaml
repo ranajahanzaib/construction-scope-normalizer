@@ -31,7 +31,7 @@ services:
     environment:
       {
         INFERENCE_ADDR: "0.0.0.0:8081",
-        TAXONOMY_PATH: /app/taxonomy/1.0.0.json,
+        TAXONOMY_PATH: /app/taxonomy/1.1.0.json,
       }
     ports: ["127.0.0.1:8081:8081"]
     volumes: ["./taxonomy/versions:/app/taxonomy:ro"]
@@ -41,7 +41,7 @@ services:
       {
         API_ADDR: ":8080",
         INFERENCE_URL: "http://inference:8081",
-        TAXONOMY_PATH: /app/taxonomy/1.0.0.json,
+        TAXONOMY_PATH: /app/taxonomy/1.1.0.json,
       }
     ports: ["127.0.0.1:8080:8080"]
     depends_on: [inference]

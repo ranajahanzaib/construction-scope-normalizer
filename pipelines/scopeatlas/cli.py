@@ -53,6 +53,22 @@ def main():
     )
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("sources", help="list configured official portal datasets")
+    taxonomy = sub.add_parser("taxonomy", help="inspect and migrate taxonomy versions")
+    taxonomy_ops = taxonomy.add_subparsers(dest="taxonomy_op", required=True)
+    validate = taxonomy_ops.add_parser("validate")
+    validate.add_argument("--version", default=None)
+    validate.add_argument("--from-version", help="also validate the migration from this version")
+    schema = taxonomy_ops.add_parser("schema")
+    schema.add_argument("--kind", choices=("taxonomy", "migration"), default="taxonomy")
+    migrate = taxonomy_ops.add_parser("migrate")
+    migrate.add_argument("--from-version", required=True)
+    migrate.add_argument("--to-version", required=True)
+    migration_input = migrate.add_mutually_exclusive_group(required=True)
+    migration_input.add_argument("--scope", action="append")
+    migration_input.add_argument("--input", type=Path)
+    migrate.add_argument("--output", type=Path)
+    migrate.add_argument("--resolve", action="append", default=[], metavar="SOURCE=TARGET[,TARGET]")
+    migrate.add_argument("--resolutions", type=Path, help="per-record scope resolutions in JSON")
     i = sub.add_parser("ingest")
     i.add_argument("source")
     i.add_argument("--limit", type=int)
@@ -108,6 +124,67 @@ def main():
     compare.add_argument("left_id")
     compare.add_argument("right_id")
     args = p.parse_args()
+    if args.cmd == "taxonomy":
+        from .taxonomy_schema import (
+            CURRENT_VERSION,
+            ROOT as TAXONOMY_ROOT,
+            migrate_annotations,
+            migrate_scopes,
+            migration_plan,
+            read_version,
+            schema_document,
+        )
+
+        try:
+            if args.taxonomy_op == "schema":
+                result = schema_document(args.kind)
+            elif args.taxonomy_op == "validate":
+                version = args.version or CURRENT_VERSION
+                document = read_version(version)
+                result = {"valid": True, "taxonomy_version": document["taxonomy_version"]}
+                if args.from_version:
+                    source = read_version(args.from_version)
+                    path = TAXONOMY_ROOT / "taxonomy/mappings" / f"{args.from_version}-to-{version}.json"
+                    migration_plan(source, document, json.loads(path.read_text()))
+                    result["migration_from"] = args.from_version
+            else:
+                source, target = read_version(args.from_version), read_version(args.to_version)
+                path = TAXONOMY_ROOT / "taxonomy/mappings" / f"{args.from_version}-to-{args.to_version}.json"
+                mapping = json.loads(path.read_text())
+                if args.input:
+                    if not args.output or args.resolve:
+                        raise ValueError("File migration requires --output and uses --resolutions")
+                    protected = [args.input, path]
+                    if args.resolutions:
+                        protected.append(args.resolutions)
+                    if args.output.resolve() in {item.resolve() for item in protected}:
+                        raise ValueError("Migration output must differ from its inputs")
+                    resolutions = json.loads(args.resolutions.read_text()) if args.resolutions else {}
+                    migrated, unresolved = migrate_annotations(
+                        source, target, mapping, rows(args.input), resolutions
+                    )
+                    if unresolved:
+                        print(json.dumps({"status": "review_required", "records": unresolved}, indent=2))
+                        raise SystemExit(2)
+                    write_rows(args.output, migrated)
+                    result = {"status": "complete", "records": len(migrated), "output": str(args.output)}
+                    print(json.dumps(result, indent=2))
+                    return
+                if args.output or args.resolutions:
+                    raise ValueError("--output and --resolutions require --input")
+                resolutions = {}
+                for resolution in args.resolve:
+                    key, separator, value = resolution.partition("=")
+                    if not separator or key in resolutions:
+                        raise ValueError("Each resolution must have a unique source and targets")
+                    resolutions[key] = value.split(",")
+                result = migrate_scopes(
+                    source, target, mapping, args.scope, resolutions
+                )
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SystemExit(f"Taxonomy operation failed: {error}") from error
+        print(json.dumps(result, indent=2))
+        return
     if args.cmd == "terminology":
         from .terminology import DEFAULT_CONFIG, analyze, load_config
 
@@ -256,6 +333,9 @@ def main():
         data = rows(args.annotations)
         if any("weak_label" in row for row in data):
             raise SystemExit("Weak labels cannot be used as approved human annotations.")
+        current_taxonomy = load_taxonomy()["taxonomy_version"]
+        if any(row.get("taxonomy_version", current_taxonomy) != current_taxonomy for row in data):
+            raise SystemExit("Annotation taxonomy differs from the current version; migrate annotations first.")
         data = [
             r
             for r in data

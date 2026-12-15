@@ -1,0 +1,234 @@
+{
+  "from_version": "1.0.0",
+  "to_version": "1.1.0",
+  "scopes": {
+    "building.new": {
+      "targets": [
+        "building.new"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "building.addition": {
+      "targets": [
+        "building.addition"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "building.accessory": {
+      "targets": [
+        "building.accessory"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "renovation.interior": {
+      "targets": [
+        "renovation.interior",
+        "renovation.tenant"
+      ],
+      "requires_review": true,
+      "reason": "The earlier category overlaps more specific categories; review the original description."
+    },
+    "renovation.exterior": {
+      "targets": [
+        "renovation.exterior",
+        "envelope.facade"
+      ],
+      "requires_review": true,
+      "reason": "The earlier category overlaps more specific categories; review the original description."
+    },
+    "renovation.kitchen": {
+      "targets": [
+        "renovation.kitchen"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "renovation.bathroom": {
+      "targets": [
+        "renovation.bathroom"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "renovation.accessibility": {
+      "targets": [
+        "renovation.accessibility"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "structure.foundation": {
+      "targets": [
+        "structure.foundation"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "structure.reinforcement": {
+      "targets": [
+        "structure.reinforcement",
+        "structure.seismic"
+      ],
+      "requires_review": true,
+      "reason": "The earlier category overlaps more specific categories; review the original description."
+    },
+    "structure.framing": {
+      "targets": [
+        "structure.framing",
+        "structure.load_bearing"
+      ],
+      "requires_review": true,
+      "reason": "The earlier category overlaps more specific categories; review the original description."
+    },
+    "envelope.roofing": {
+      "targets": [
+        "envelope.roofing"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "envelope.windows_doors": {
+      "targets": [
+        "envelope.windows_doors"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "envelope.waterproofing": {
+      "targets": [
+        "envelope.waterproofing"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "systems.electrical": {
+      "targets": [
+        "systems.electrical"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "systems.plumbing": {
+      "targets": [
+        "systems.plumbing"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "systems.hvac": {
+      "targets": [
+        "systems.hvac",
+        "systems.mechanical"
+      ],
+      "requires_review": true,
+      "reason": "The earlier category overlaps more specific categories; review the original description."
+    },
+    "systems.fire": {
+      "targets": [
+        "systems.fire"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "systems.elevator": {
+      "targets": [
+        "systems.elevator"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "demolition.interior": {
+      "targets": [
+        "demolition.interior"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "demolition.partial": {
+      "targets": [
+        "demolition.partial"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "demolition.complete": {
+      "targets": [
+        "demolition.complete"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "site.excavation": {
+      "targets": [
+        "site.excavation"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "site.grading_drainage": {
+      "targets": [
+        "site.grading",
+        "site.drainage"
+      ],
+      "requires_review": true,
+      "reason": "Combined category split into distinct activities; inspect the source description."
+    },
+    "site.fence_landscape": {
+      "targets": [
+        "site.fencing",
+        "site.landscaping"
+      ],
+      "requires_review": true,
+      "reason": "Combined category split into distinct activities; inspect the source description."
+    },
+    "site.driveway": {
+      "targets": [
+        "site.driveway"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "energy.solar": {
+      "targets": [
+        "energy.solar"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "energy.battery": {
+      "targets": [
+        "energy.battery"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "energy.electrification": {
+      "targets": [
+        "energy.electrification"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    },
+    "admin.permit": {
+      "targets": [
+        "admin.permit",
+        "admin.extension",
+        "admin.revision",
+        "admin.reinstatement",
+        "admin.correction"
+      ],
+      "requires_review": true,
+      "reason": "The earlier category overlaps more specific categories; review the original description."
+    },
+    "other.unknown": {
+      "targets": [
+        "other.unknown"
+      ],
+      "requires_review": false,
+      "reason": "Stable scope ID retained."
+    }
+  }
+}

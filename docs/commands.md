@@ -68,6 +68,10 @@ Training requires approved examples with at least two classes. Evaluation requir
 
 The benchmark measures synthetic in-process Python rule timing. Tests cover Python, Go and Rust. Lint includes Python and web checks. Builds compile web, Go and Rust components. Web development also supports `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build` and `pnpm start` from `apps/web`.
 
+## Taxonomy versions
+
+Use `uv run scopeatlas taxonomy validate` to validate the current release. The [taxonomy guide](taxonomy.md) covers schemas, deprecations and annotation migrations.
+
 ## Terminology analysis
 
 Run `uv run scopeatlas terminology INPUT --output REPORT.json` on records from multiple cities. See [terminology analysis](terminology.md) for configuration and report fields.

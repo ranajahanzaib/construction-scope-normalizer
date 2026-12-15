@@ -1,0 +1,2317 @@
+{
+  "taxonomy_version": "1.1.0",
+  "title": "ScopeAtlas construction work taxonomy",
+  "notice": "Analytical research taxonomy. Not a building code or licensed industry classification.",
+  "lifecycle": [
+    "new_construction",
+    "addition_expansion",
+    "renovation_alteration",
+    "repair_maintenance",
+    "replacement",
+    "demolition",
+    "change_of_use",
+    "site_development",
+    "administrative",
+    "mixed",
+    "unknown"
+  ],
+  "trades": [
+    "general_construction",
+    "carpentry",
+    "concrete",
+    "masonry",
+    "structural_steel",
+    "electrical",
+    "plumbing",
+    "mechanical",
+    "hvac",
+    "roofing",
+    "glazing",
+    "painting",
+    "drywall",
+    "fire_protection",
+    "excavation",
+    "demolition",
+    "solar",
+    "waterproofing",
+    "landscaping",
+    "elevator",
+    "other",
+    "unknown"
+  ],
+  "building_use": [
+    "residential",
+    "single_family_residential",
+    "multifamily_residential",
+    "commercial",
+    "industrial",
+    "institutional",
+    "educational",
+    "healthcare",
+    "mixed_use",
+    "infrastructure",
+    "accessory_structure",
+    "unknown"
+  ],
+  "scope_groups": [
+    {
+      "id": "building",
+      "label": "Building construction",
+      "parent": null
+    },
+    {
+      "id": "renovation",
+      "label": "Renovation and alteration",
+      "parent": null
+    },
+    {
+      "id": "structural",
+      "label": "Structural work",
+      "parent": null
+    },
+    {
+      "id": "envelope",
+      "label": "Building envelope",
+      "parent": null
+    },
+    {
+      "id": "systems",
+      "label": "Building systems",
+      "parent": null
+    },
+    {
+      "id": "demolition",
+      "label": "Demolition",
+      "parent": null
+    },
+    {
+      "id": "site",
+      "label": "Site and exterior work",
+      "parent": null
+    },
+    {
+      "id": "energy",
+      "label": "Energy improvements",
+      "parent": null
+    },
+    {
+      "id": "administrative",
+      "label": "Permit administration",
+      "parent": null
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "parent": null
+    }
+  ],
+  "scopes": [
+    {
+      "id": "building.new",
+      "label": "New building",
+      "parent": "building",
+      "lifecycle": "new_construction",
+      "terms": [
+        "new building",
+        "new construction",
+        "construct new"
+      ],
+      "aliases": [
+        "new building construction"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Construct a new primary building.",
+      "exclusion": "Exclude additions to an existing building.",
+      "examples": [
+        {
+          "text": "Construct a new office building.",
+          "decision": "include",
+          "reason": "Construct a new primary building."
+        },
+        {
+          "text": "Add a room to an existing office.",
+          "decision": "exclude",
+          "reason": "Exclude additions to an existing building."
+        }
+      ]
+    },
+    {
+      "id": "building.addition",
+      "label": "Building addition",
+      "parent": "building",
+      "lifecycle": "addition_expansion",
+      "terms": [
+        "addition",
+        "additions",
+        "expand existing"
+      ],
+      "aliases": [
+        "building expansion"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Expand the footprint or floor area of an existing building.",
+      "exclusion": "Exclude standalone accessory structures.",
+      "examples": [
+        {
+          "text": "Add a second story to the house.",
+          "decision": "include",
+          "reason": "Expand the footprint or floor area of an existing building."
+        },
+        {
+          "text": "Build a detached shed.",
+          "decision": "exclude",
+          "reason": "Exclude standalone accessory structures."
+        }
+      ]
+    },
+    {
+      "id": "building.accessory",
+      "label": "Accessory structure",
+      "parent": "building",
+      "lifecycle": "new_construction",
+      "terms": [
+        "garage",
+        "detached accessory",
+        "shed"
+      ],
+      "aliases": [
+        "detached garage"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Construct a detached accessory structure.",
+      "exclusion": "Exclude the primary building.",
+      "examples": [
+        {
+          "text": "Construct a detached garage.",
+          "decision": "include",
+          "reason": "Construct a detached accessory structure."
+        },
+        {
+          "text": "Construct a new main dwelling.",
+          "decision": "exclude",
+          "reason": "Exclude the primary building."
+        }
+      ]
+    },
+    {
+      "id": "renovation.interior",
+      "label": "Interior renovation",
+      "parent": "renovation",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "interior renovation",
+        "interior alteration",
+        "remodel",
+        "tenant build out",
+        "partition"
+      ],
+      "aliases": [
+        "interior remodel"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Alter interior spaces without a more specific scope.",
+      "exclusion": "Exclude exterior only work.",
+      "examples": [
+        {
+          "text": "Reconfigure interior partitions.",
+          "decision": "include",
+          "reason": "Alter interior spaces without a more specific scope."
+        },
+        {
+          "text": "Replace exterior siding.",
+          "decision": "exclude",
+          "reason": "Exclude exterior only work."
+        }
+      ]
+    },
+    {
+      "id": "renovation.exterior",
+      "label": "Exterior renovation",
+      "parent": "renovation",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "exterior renovation",
+        "facade",
+        "siding"
+      ],
+      "aliases": [
+        "exterior remodel"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Alter exterior finishes without a more specific scope.",
+      "exclusion": "Exclude interior finishes.",
+      "examples": [
+        {
+          "text": "Renovate the exterior finish.",
+          "decision": "include",
+          "reason": "Alter exterior finishes without a more specific scope."
+        },
+        {
+          "text": "Repaint interior walls.",
+          "decision": "exclude",
+          "reason": "Exclude interior finishes."
+        }
+      ]
+    },
+    {
+      "id": "renovation.kitchen",
+      "label": "Kitchen remodel",
+      "parent": "renovation.interior",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "kitchen remodel",
+        "kitchen renovation"
+      ],
+      "aliases": [
+        "kitchen refurbishment"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Remodel a kitchen layout or finishes.",
+      "exclusion": "Exclude appliance replacement alone.",
+      "examples": [
+        {
+          "text": "Remodel kitchen cabinets and layout.",
+          "decision": "include",
+          "reason": "Remodel a kitchen layout or finishes."
+        },
+        {
+          "text": "Replace a refrigerator.",
+          "decision": "exclude",
+          "reason": "Exclude appliance replacement alone."
+        }
+      ]
+    },
+    {
+      "id": "renovation.bathroom",
+      "label": "Bathroom remodel",
+      "parent": "renovation.interior",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "bathroom remodel",
+        "bathroom renovation"
+      ],
+      "aliases": [
+        "bathroom refurbishment"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Remodel a bathroom layout or finishes.",
+      "exclusion": "Exclude an isolated fixture repair.",
+      "examples": [
+        {
+          "text": "Renovate bathroom shower and tile.",
+          "decision": "include",
+          "reason": "Remodel a bathroom layout or finishes."
+        },
+        {
+          "text": "Repair a leaking sink.",
+          "decision": "exclude",
+          "reason": "Exclude an isolated fixture repair."
+        }
+      ]
+    },
+    {
+      "id": "renovation.accessibility",
+      "label": "Accessibility improvement",
+      "parent": "renovation",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "accessible",
+        "accessibility",
+        "ada improvement",
+        "wheelchair ramp"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Modify access to accommodate users with disabilities.",
+      "exclusion": "Exclude unrelated site paving.",
+      "examples": [
+        {
+          "text": "Install an accessible entrance ramp.",
+          "decision": "include",
+          "reason": "Modify access to accommodate users with disabilities."
+        },
+        {
+          "text": "Repave a parking lot.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated site paving."
+        }
+      ]
+    },
+    {
+      "id": "structure.foundation",
+      "label": "Foundation work",
+      "parent": "structural",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "foundation",
+        "footing"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Construct or modify foundations and footings.",
+      "exclusion": "Exclude utility work merely near a foundation.",
+      "examples": [
+        {
+          "text": "Pour new footings.",
+          "decision": "include",
+          "reason": "Construct or modify foundations and footings."
+        },
+        {
+          "text": "Repair piping below foundation.",
+          "decision": "exclude",
+          "reason": "Exclude utility work merely near a foundation."
+        }
+      ]
+    },
+    {
+      "id": "structure.reinforcement",
+      "label": "Structural reinforcement",
+      "parent": "structural",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "reinforce",
+        "structural repair"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Strengthen existing structural elements.",
+      "exclusion": "Exclude nonstructural finish work.",
+      "examples": [
+        {
+          "text": "Reinforce an existing column.",
+          "decision": "include",
+          "reason": "Strengthen existing structural elements."
+        },
+        {
+          "text": "Paint a column.",
+          "decision": "exclude",
+          "reason": "Exclude nonstructural finish work."
+        }
+      ]
+    },
+    {
+      "id": "structure.framing",
+      "label": "Framing modification",
+      "parent": "structural",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "framing",
+        "beam",
+        "joist"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Modify framing members or assemblies.",
+      "exclusion": "Exclude finish partitions without framing work.",
+      "examples": [
+        {
+          "text": "Alter floor joists.",
+          "decision": "include",
+          "reason": "Modify framing members or assemblies."
+        },
+        {
+          "text": "Paint interior partitions.",
+          "decision": "exclude",
+          "reason": "Exclude finish partitions without framing work."
+        }
+      ]
+    },
+    {
+      "id": "envelope.roofing",
+      "label": "Roofing",
+      "parent": "envelope",
+      "lifecycle": "replacement",
+      "terms": [
+        "roof",
+        "reroof",
+        "re-roof",
+        "shingle"
+      ],
+      "aliases": [
+        "roofing"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install, repair or replace roof assemblies.",
+      "exclusion": "Exclude solar equipment on an unchanged roof.",
+      "examples": [
+        {
+          "text": "Replace roof shingles.",
+          "decision": "include",
+          "reason": "Install, repair or replace roof assemblies."
+        },
+        {
+          "text": "Install solar panels on an existing roof.",
+          "decision": "exclude",
+          "reason": "Exclude solar equipment on an unchanged roof."
+        }
+      ]
+    },
+    {
+      "id": "envelope.windows_doors",
+      "label": "Windows and doors",
+      "parent": "envelope",
+      "lifecycle": "replacement",
+      "terms": [
+        "window",
+        "door replacement"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Replace or modify exterior windows and doors.",
+      "exclusion": "Exclude interior doors without envelope work.",
+      "examples": [
+        {
+          "text": "Replace exterior windows.",
+          "decision": "include",
+          "reason": "Replace or modify exterior windows and doors."
+        },
+        {
+          "text": "Replace an interior closet door.",
+          "decision": "exclude",
+          "reason": "Exclude interior doors without envelope work."
+        }
+      ]
+    },
+    {
+      "id": "envelope.waterproofing",
+      "label": "Waterproofing",
+      "parent": "envelope",
+      "lifecycle": "repair_maintenance",
+      "terms": [
+        "waterproof",
+        "waterproofing"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Apply building waterproofing systems.",
+      "exclusion": "Exclude routine plumbing repair.",
+      "examples": [
+        {
+          "text": "Waterproof the basement wall.",
+          "decision": "include",
+          "reason": "Apply building waterproofing systems."
+        },
+        {
+          "text": "Repair a leaking faucet.",
+          "decision": "exclude",
+          "reason": "Exclude routine plumbing repair."
+        }
+      ]
+    },
+    {
+      "id": "systems.electrical",
+      "label": "Electrical systems",
+      "parent": "systems",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "electrical",
+        "wiring",
+        "service panel"
+      ],
+      "aliases": [
+        "rewiring",
+        "electrical panel"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify electrical distribution and wiring.",
+      "exclusion": "Exclude equipment merely powered by electricity.",
+      "examples": [
+        {
+          "text": "Replace an electrical service panel.",
+          "decision": "include",
+          "reason": "Install or modify electrical distribution and wiring."
+        },
+        {
+          "text": "Replace a gas water heater.",
+          "decision": "exclude",
+          "reason": "Exclude equipment merely powered by electricity."
+        }
+      ]
+    },
+    {
+      "id": "systems.plumbing",
+      "label": "Plumbing systems",
+      "parent": "systems",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "plumbing",
+        "water heater",
+        "sewer"
+      ],
+      "aliases": [
+        "sanitary plumbing"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify plumbing and sanitary piping.",
+      "exclusion": "Exclude structural work around piping.",
+      "examples": [
+        {
+          "text": "Install sanitary plumbing.",
+          "decision": "include",
+          "reason": "Install or modify plumbing and sanitary piping."
+        },
+        {
+          "text": "Reinforce a foundation.",
+          "decision": "exclude",
+          "reason": "Exclude structural work around piping."
+        }
+      ]
+    },
+    {
+      "id": "systems.hvac",
+      "label": "HVAC",
+      "parent": "systems",
+      "lifecycle": "replacement",
+      "terms": [
+        "hvac",
+        "heating",
+        "air conditioning",
+        "furnace"
+      ],
+      "aliases": [
+        "air handling",
+        "ventilation system"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify heating, ventilation or cooling systems.",
+      "exclusion": "Exclude unrelated mechanical equipment.",
+      "examples": [
+        {
+          "text": "Replace a furnace.",
+          "decision": "include",
+          "reason": "Install or modify heating, ventilation or cooling systems."
+        },
+        {
+          "text": "Install a conveyor.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated mechanical equipment."
+        }
+      ]
+    },
+    {
+      "id": "systems.fire",
+      "label": "Fire protection",
+      "parent": "systems",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "fire sprinkler",
+        "fire alarm",
+        "fire protection"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify fire protection systems.",
+      "exclusion": "Exclude ordinary plumbing.",
+      "examples": [
+        {
+          "text": "Install fire sprinklers.",
+          "decision": "include",
+          "reason": "Install or modify fire protection systems."
+        },
+        {
+          "text": "Replace a kitchen faucet.",
+          "decision": "exclude",
+          "reason": "Exclude ordinary plumbing."
+        }
+      ]
+    },
+    {
+      "id": "systems.elevator",
+      "label": "Elevator systems",
+      "parent": "systems",
+      "lifecycle": "replacement",
+      "terms": [
+        "elevator",
+        "lift"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify elevators and lifts.",
+      "exclusion": "Exclude unrelated lifting equipment.",
+      "examples": [
+        {
+          "text": "Modernize a passenger elevator.",
+          "decision": "include",
+          "reason": "Install or modify elevators and lifts."
+        },
+        {
+          "text": "Rent a construction hoist.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated lifting equipment."
+        }
+      ]
+    },
+    {
+      "id": "demolition.interior",
+      "label": "Interior demolition",
+      "parent": "demolition",
+      "lifecycle": "demolition",
+      "terms": [
+        "interior demolition",
+        "interior demo"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Remove interior building elements.",
+      "exclusion": "Exclude whole building demolition.",
+      "examples": [
+        {
+          "text": "Demolish interior partitions.",
+          "decision": "include",
+          "reason": "Remove interior building elements."
+        },
+        {
+          "text": "Demolish the entire building.",
+          "decision": "exclude",
+          "reason": "Exclude whole building demolition."
+        }
+      ]
+    },
+    {
+      "id": "demolition.partial",
+      "label": "Partial demolition",
+      "parent": "demolition",
+      "lifecycle": "demolition",
+      "terms": [
+        "partial demolition",
+        "remove existing"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Remove part of a building or structure.",
+      "exclusion": "Exclude complete demolition.",
+      "examples": [
+        {
+          "text": "Remove a portion of the structure.",
+          "decision": "include",
+          "reason": "Remove part of a building or structure."
+        },
+        {
+          "text": "Demolish the entire building.",
+          "decision": "exclude",
+          "reason": "Exclude complete demolition."
+        }
+      ]
+    },
+    {
+      "id": "demolition.complete",
+      "label": "Complete demolition",
+      "parent": "demolition",
+      "lifecycle": "demolition",
+      "terms": [
+        "demolish building",
+        "complete demolition",
+        "wrecking"
+      ],
+      "aliases": [
+        "demolish the entire building"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Demolish an entire building or structure.",
+      "exclusion": "Exclude selective removal.",
+      "examples": [
+        {
+          "text": "Demolish building in full.",
+          "decision": "include",
+          "reason": "Demolish an entire building or structure."
+        },
+        {
+          "text": "Remove interior partitions.",
+          "decision": "exclude",
+          "reason": "Exclude selective removal."
+        }
+      ]
+    },
+    {
+      "id": "site.excavation",
+      "label": "Excavation",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "excavation",
+        "excavate"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Excavate soil or prepare an excavation.",
+      "exclusion": "Exclude grading alone.",
+      "examples": [
+        {
+          "text": "Excavate a trench.",
+          "decision": "include",
+          "reason": "Excavate soil or prepare an excavation."
+        },
+        {
+          "text": "Grade a driveway surface.",
+          "decision": "exclude",
+          "reason": "Exclude grading alone."
+        }
+      ]
+    },
+    {
+      "id": "site.grading_drainage",
+      "label": "Grading and drainage",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "grading",
+        "drainage",
+        "stormwater"
+      ],
+      "aliases": [],
+      "status": "deprecated",
+      "replaced_by": [
+        "site.grading",
+        "site.drainage"
+      ],
+      "inclusion": "Legacy combined grading and drainage category.",
+      "exclusion": "Use separate current categories for new annotations.",
+      "examples": [
+        {
+          "text": "Grade site and install drainage.",
+          "decision": "include",
+          "reason": "Legacy combined grading and drainage category."
+        },
+        {
+          "text": "Install indoor plumbing.",
+          "decision": "exclude",
+          "reason": "Use separate current categories for new annotations."
+        }
+      ]
+    },
+    {
+      "id": "site.fence_landscape",
+      "label": "Fence and landscaping",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "fence",
+        "fencing",
+        "landscaping"
+      ],
+      "aliases": [],
+      "status": "deprecated",
+      "replaced_by": [
+        "site.fencing",
+        "site.landscaping"
+      ],
+      "inclusion": "Legacy combined fencing and landscaping category.",
+      "exclusion": "Use separate current categories for new annotations.",
+      "examples": [
+        {
+          "text": "Install fence and landscaping.",
+          "decision": "include",
+          "reason": "Legacy combined fencing and landscaping category."
+        },
+        {
+          "text": "Replace a roof.",
+          "decision": "exclude",
+          "reason": "Use separate current categories for new annotations."
+        }
+      ]
+    },
+    {
+      "id": "site.driveway",
+      "label": "Driveway construction",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "driveway",
+        "curb cut"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Construct or alter a driveway or curb cut.",
+      "exclusion": "Exclude unrelated interior paving.",
+      "examples": [
+        {
+          "text": "Install a driveway curb cut.",
+          "decision": "include",
+          "reason": "Construct or alter a driveway or curb cut."
+        },
+        {
+          "text": "Tile an interior floor.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated interior paving."
+        }
+      ]
+    },
+    {
+      "id": "energy.solar",
+      "label": "Solar installation",
+      "parent": "energy",
+      "lifecycle": "addition_expansion",
+      "terms": [
+        "solar",
+        "photovoltaic"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install photovoltaic or solar energy systems.",
+      "exclusion": "Exclude unrelated electrical service work.",
+      "examples": [
+        {
+          "text": "Install solar panels.",
+          "decision": "include",
+          "reason": "Install photovoltaic or solar energy systems."
+        },
+        {
+          "text": "Replace an electrical panel.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated electrical service work."
+        }
+      ]
+    },
+    {
+      "id": "energy.battery",
+      "label": "Battery installation",
+      "parent": "energy",
+      "lifecycle": "addition_expansion",
+      "terms": [
+        "battery storage",
+        "energy storage"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install a stationary energy storage system.",
+      "exclusion": "Exclude portable batteries.",
+      "examples": [
+        {
+          "text": "Install a battery storage system.",
+          "decision": "include",
+          "reason": "Install a stationary energy storage system."
+        },
+        {
+          "text": "Replace a portable tool battery.",
+          "decision": "exclude",
+          "reason": "Exclude portable batteries."
+        }
+      ]
+    },
+    {
+      "id": "energy.electrification",
+      "label": "Electrification",
+      "parent": "energy",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "electrification",
+        "heat pump",
+        "induction"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Convert building equipment from fossil fuels to electric operation.",
+      "exclusion": "Exclude routine electrical wiring alone.",
+      "examples": [
+        {
+          "text": "Replace a gas furnace with an electric heat pump.",
+          "decision": "include",
+          "reason": "Convert building equipment from fossil fuels to electric operation."
+        },
+        {
+          "text": "Replace a wiring circuit.",
+          "decision": "exclude",
+          "reason": "Exclude routine electrical wiring alone."
+        }
+      ]
+    },
+    {
+      "id": "admin.permit",
+      "label": "Permit administration",
+      "parent": "administrative",
+      "lifecycle": "administrative",
+      "terms": [
+        "permit administration"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Handle permit administration without a specified subtype.",
+      "exclusion": "Exclude physical construction work alone.",
+      "examples": [
+        {
+          "text": "Administrative permit action.",
+          "decision": "include",
+          "reason": "Handle permit administration without a specified subtype."
+        },
+        {
+          "text": "Install a new roof.",
+          "decision": "exclude",
+          "reason": "Exclude physical construction work alone."
+        }
+      ]
+    },
+    {
+      "id": "other.unknown",
+      "label": "Unknown or insufficient detail",
+      "parent": "other",
+      "lifecycle": "unknown",
+      "terms": [],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Use when the description cannot support a scope.",
+      "exclusion": "Use a specific scope when evidence is sufficient.",
+      "examples": [
+        {
+          "text": "Work to be determined.",
+          "decision": "include",
+          "reason": "Use when the description cannot support a scope."
+        },
+        {
+          "text": "Replace roof shingles.",
+          "decision": "exclude",
+          "reason": "Use a specific scope when evidence is sufficient."
+        }
+      ]
+    },
+    {
+      "id": "building.modular",
+      "label": "Modular construction",
+      "parent": "building",
+      "lifecycle": "new_construction",
+      "terms": [
+        "modular construction",
+        "modular building"
+      ],
+      "aliases": [
+        "prefabricated building"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Assemble a prefabricated or modular building.",
+      "exclusion": "Exclude conventional site built construction.",
+      "examples": [
+        {
+          "text": "Place a modular classroom.",
+          "decision": "include",
+          "reason": "Assemble a prefabricated or modular building."
+        },
+        {
+          "text": "Frame a classroom on site.",
+          "decision": "exclude",
+          "reason": "Exclude conventional site built construction."
+        }
+      ]
+    },
+    {
+      "id": "renovation.tenant",
+      "label": "Tenant improvement",
+      "parent": "renovation.interior",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "tenant fit out",
+        "tenant improvement"
+      ],
+      "aliases": [
+        "tenant build out"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Fit out space for a tenant.",
+      "exclusion": "Exclude a generic residential remodel.",
+      "examples": [
+        {
+          "text": "Tenant fit out of retail suite.",
+          "decision": "include",
+          "reason": "Fit out space for a tenant."
+        },
+        {
+          "text": "Remodel a private kitchen.",
+          "decision": "exclude",
+          "reason": "Exclude a generic residential remodel."
+        }
+      ]
+    },
+    {
+      "id": "renovation.basement",
+      "label": "Basement conversion",
+      "parent": "renovation.interior",
+      "lifecycle": "change_of_use",
+      "terms": [
+        "basement conversion",
+        "convert basement"
+      ],
+      "aliases": [
+        "basement to dwelling"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Convert a basement to a new occupied use.",
+      "exclusion": "Exclude routine basement repairs.",
+      "examples": [
+        {
+          "text": "Convert basement to a dwelling unit.",
+          "decision": "include",
+          "reason": "Convert a basement to a new occupied use."
+        },
+        {
+          "text": "Repair a basement leak.",
+          "decision": "exclude",
+          "reason": "Exclude routine basement repairs."
+        }
+      ]
+    },
+    {
+      "id": "structure.steel",
+      "label": "Structural steel",
+      "parent": "structural",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "structural steel",
+        "steel framing"
+      ],
+      "aliases": [
+        "structural steel erection"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify structural steel members.",
+      "exclusion": "Exclude nonstructural metal finishes.",
+      "examples": [
+        {
+          "text": "Install structural steel beams.",
+          "decision": "include",
+          "reason": "Install or modify structural steel members."
+        },
+        {
+          "text": "Paint a steel railing.",
+          "decision": "exclude",
+          "reason": "Exclude nonstructural metal finishes."
+        }
+      ]
+    },
+    {
+      "id": "structure.load_bearing",
+      "label": "Load bearing modification",
+      "parent": "structural",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "load bearing wall",
+        "load bearing modification",
+        "load bearing"
+      ],
+      "aliases": [
+        "bearing wall modification"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Modify a load bearing element or its load path.",
+      "exclusion": "Exclude nonbearing partitions.",
+      "examples": [
+        {
+          "text": "Remove a load bearing wall.",
+          "decision": "include",
+          "reason": "Modify a load bearing element or its load path."
+        },
+        {
+          "text": "Remove a nonbearing partition.",
+          "decision": "exclude",
+          "reason": "Exclude nonbearing partitions."
+        }
+      ]
+    },
+    {
+      "id": "structure.seismic",
+      "label": "Seismic retrofit",
+      "parent": "structural",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "seismic retrofit",
+        "seismic bracing"
+      ],
+      "aliases": [
+        "seismic strengthening"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Retrofit a structure for seismic resistance.",
+      "exclusion": "Exclude repairs without a seismic purpose.",
+      "examples": [
+        {
+          "text": "Install seismic bracing.",
+          "decision": "include",
+          "reason": "Retrofit a structure for seismic resistance."
+        },
+        {
+          "text": "Repair a damaged ceiling tile.",
+          "decision": "exclude",
+          "reason": "Exclude repairs without a seismic purpose."
+        }
+      ]
+    },
+    {
+      "id": "envelope.facade",
+      "label": "Facade work",
+      "parent": "envelope",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "facade work",
+        "exterior cladding",
+        "facade"
+      ],
+      "aliases": [
+        "facade restoration"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Modify a building facade or exterior cladding.",
+      "exclusion": "Exclude roof work.",
+      "examples": [
+        {
+          "text": "Replace facade cladding.",
+          "decision": "include",
+          "reason": "Modify a building facade or exterior cladding."
+        },
+        {
+          "text": "Replace a roof membrane.",
+          "decision": "exclude",
+          "reason": "Exclude roof work."
+        }
+      ]
+    },
+    {
+      "id": "envelope.insulation",
+      "label": "Envelope insulation",
+      "parent": "envelope",
+      "lifecycle": "repair_maintenance",
+      "terms": [
+        "insulation",
+        "attic insulation"
+      ],
+      "aliases": [
+        "building insulation"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or replace building envelope insulation.",
+      "exclusion": "Exclude equipment insulation unrelated to the envelope.",
+      "examples": [
+        {
+          "text": "Add attic insulation.",
+          "decision": "include",
+          "reason": "Install or replace building envelope insulation."
+        },
+        {
+          "text": "Insulate a process pipe.",
+          "decision": "exclude",
+          "reason": "Exclude equipment insulation unrelated to the envelope."
+        }
+      ]
+    },
+    {
+      "id": "systems.mechanical",
+      "label": "Mechanical systems",
+      "parent": "systems",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "mechanical systems",
+        "process mechanical"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Modify mechanical equipment outside a specific system category.",
+      "exclusion": "Exclude equipment explicitly identified as HVAC.",
+      "examples": [
+        {
+          "text": "Install process mechanical equipment.",
+          "decision": "include",
+          "reason": "Modify mechanical equipment outside a specific system category."
+        },
+        {
+          "text": "Replace an air conditioning unit.",
+          "decision": "exclude",
+          "reason": "Exclude equipment explicitly identified as HVAC."
+        }
+      ]
+    },
+    {
+      "id": "site.grading",
+      "label": "Grading",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "grading",
+        "grade site"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Change site elevations or contours.",
+      "exclusion": "Exclude drainage installation alone.",
+      "examples": [
+        {
+          "text": "Grade the site.",
+          "decision": "include",
+          "reason": "Change site elevations or contours."
+        },
+        {
+          "text": "Install a storm drain.",
+          "decision": "exclude",
+          "reason": "Exclude drainage installation alone."
+        }
+      ]
+    },
+    {
+      "id": "site.drainage",
+      "label": "Site drainage",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "drainage",
+        "stormwater"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify site drainage.",
+      "exclusion": "Exclude interior sanitary plumbing.",
+      "examples": [
+        {
+          "text": "Install stormwater drainage.",
+          "decision": "include",
+          "reason": "Install or modify site drainage."
+        },
+        {
+          "text": "Replace an indoor sink drain.",
+          "decision": "exclude",
+          "reason": "Exclude interior sanitary plumbing."
+        }
+      ]
+    },
+    {
+      "id": "site.fencing",
+      "label": "Fencing",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "fence",
+        "fencing"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or modify site fencing.",
+      "exclusion": "Exclude landscaping alone.",
+      "examples": [
+        {
+          "text": "Install a perimeter fence.",
+          "decision": "include",
+          "reason": "Install or modify site fencing."
+        },
+        {
+          "text": "Plant ornamental trees.",
+          "decision": "exclude",
+          "reason": "Exclude landscaping alone."
+        }
+      ]
+    },
+    {
+      "id": "site.landscaping",
+      "label": "Landscaping",
+      "parent": "site",
+      "lifecycle": "site_development",
+      "terms": [
+        "landscaping"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Perform landscape planting or site landscaping.",
+      "exclusion": "Exclude fencing alone.",
+      "examples": [
+        {
+          "text": "Plant landscaping around the building.",
+          "decision": "include",
+          "reason": "Perform landscape planting or site landscaping."
+        },
+        {
+          "text": "Install a perimeter fence.",
+          "decision": "exclude",
+          "reason": "Exclude fencing alone."
+        }
+      ]
+    },
+    {
+      "id": "energy.efficiency",
+      "label": "Energy efficiency retrofit",
+      "parent": "energy",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "energy efficiency",
+        "energy efficiency retrofit"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Upgrade building systems or envelope for energy efficiency.",
+      "exclusion": "Exclude work without an efficiency objective.",
+      "examples": [
+        {
+          "text": "Retrofit insulation to improve energy efficiency.",
+          "decision": "include",
+          "reason": "Upgrade building systems or envelope for energy efficiency."
+        },
+        {
+          "text": "Replace damaged siding in kind.",
+          "decision": "exclude",
+          "reason": "Exclude work without an efficiency objective."
+        }
+      ]
+    },
+    {
+      "id": "admin.extension",
+      "label": "Permit extension",
+      "parent": "administrative",
+      "lifecycle": "administrative",
+      "terms": [
+        "permit extension"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Extend an existing permit validity period.",
+      "exclusion": "Exclude a change to the approved scope.",
+      "examples": [
+        {
+          "text": "Request permit extension.",
+          "decision": "include",
+          "reason": "Extend an existing permit validity period."
+        },
+        {
+          "text": "Request permit revision.",
+          "decision": "exclude",
+          "reason": "Exclude a change to the approved scope."
+        }
+      ]
+    },
+    {
+      "id": "admin.revision",
+      "label": "Permit revision",
+      "parent": "administrative",
+      "lifecycle": "administrative",
+      "terms": [
+        "permit revision"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Revise an existing permit application or approval.",
+      "exclusion": "Exclude a time extension alone.",
+      "examples": [
+        {
+          "text": "Submit permit revision.",
+          "decision": "include",
+          "reason": "Revise an existing permit application or approval."
+        },
+        {
+          "text": "Request a permit extension.",
+          "decision": "exclude",
+          "reason": "Exclude a time extension alone."
+        }
+      ]
+    },
+    {
+      "id": "admin.reinstatement",
+      "label": "Permit reinstatement",
+      "parent": "administrative",
+      "lifecycle": "administrative",
+      "terms": [
+        "permit reinstatement"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Restore a lapsed permit.",
+      "exclusion": "Exclude an initial application.",
+      "examples": [
+        {
+          "text": "Request permit reinstatement.",
+          "decision": "include",
+          "reason": "Restore a lapsed permit."
+        },
+        {
+          "text": "Apply for a new permit.",
+          "decision": "exclude",
+          "reason": "Exclude an initial application."
+        }
+      ]
+    },
+    {
+      "id": "admin.correction",
+      "label": "Permit correction",
+      "parent": "administrative",
+      "lifecycle": "administrative",
+      "terms": [
+        "permit correction",
+        "correction sheets"
+      ],
+      "aliases": [],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Submit corrections to permit documentation.",
+      "exclusion": "Exclude physical repairs.",
+      "examples": [
+        {
+          "text": "Submit permit correction sheets.",
+          "decision": "include",
+          "reason": "Submit corrections to permit documentation."
+        },
+        {
+          "text": "Repair a damaged wall.",
+          "decision": "exclude",
+          "reason": "Exclude physical repairs."
+        }
+      ]
+    },
+    {
+      "id": "renovation.drywall",
+      "label": "Drywall work",
+      "parent": "renovation.interior",
+      "lifecycle": "renovation_alteration",
+      "terms": [
+        "drywall",
+        "gypsum board"
+      ],
+      "aliases": [
+        "sheetrock"
+      ],
+      "status": "active",
+      "replaced_by": [],
+      "inclusion": "Install or repair gypsum wallboard.",
+      "exclusion": "Exclude painting alone or structural framing work.",
+      "examples": [
+        {
+          "text": "Install drywall in an interior room.",
+          "decision": "include",
+          "reason": "Gypsum wallboard installation."
+        },
+        {
+          "text": "Paint an existing drywall surface.",
+          "decision": "exclude",
+          "reason": "Painting alone."
+        }
+      ]
+    }
+  ],
+  "dimension_guidance": {
+    "lifecycle": {
+      "inclusion": "Assign the phase or phases of construction work.",
+      "exclusion": "Exclude the building use and trade from lifecycle labels.",
+      "examples": [
+        {
+          "text": "Replace an existing furnace.",
+          "decision": "include",
+          "reason": "Assign the phase or phases of construction work."
+        },
+        {
+          "text": "A commercial building with no work described.",
+          "decision": "exclude",
+          "reason": "Exclude the building use and trade from lifecycle labels."
+        }
+      ]
+    },
+    "scope": {
+      "inclusion": "Select all supported construction activities in the hierarchy.",
+      "exclusion": "Exclude activities mentioned only as existing or negated context.",
+      "examples": [
+        {
+          "text": "Replace roof and install plumbing.",
+          "decision": "include",
+          "reason": "Select all supported construction activities in the hierarchy."
+        },
+        {
+          "text": "No plumbing work.",
+          "decision": "exclude",
+          "reason": "Exclude activities mentioned only as existing or negated context."
+        }
+      ]
+    },
+    "trades": {
+      "inclusion": "Assign each trade explicitly supported by the work.",
+      "exclusion": "Exclude trades inferred solely from a building type.",
+      "examples": [
+        {
+          "text": "Install wiring and plumbing.",
+          "decision": "include",
+          "reason": "Assign each trade explicitly supported by the work."
+        },
+        {
+          "text": "Renovate a residence.",
+          "decision": "exclude",
+          "reason": "Exclude trades inferred solely from a building type."
+        }
+      ]
+    },
+    "building_use": {
+      "inclusion": "Record the stated use and the most specific supported subtype.",
+      "exclusion": "Exclude trade and work scope as evidence of use.",
+      "examples": [
+        {
+          "text": "Convert an office to a school.",
+          "decision": "include",
+          "reason": "Record the stated use and the most specific supported subtype."
+        },
+        {
+          "text": "Replace a roof.",
+          "decision": "exclude",
+          "reason": "Exclude trade and work scope as evidence of use."
+        }
+      ]
+    }
+  },
+  "lifecycle_definitions": {
+    "new_construction": {
+      "inclusion": "Create a new structure.",
+      "exclusion": "Exclude changes to an existing structure.",
+      "examples": [
+        {
+          "text": "Build a new dwelling.",
+          "decision": "include",
+          "reason": "Create a new structure."
+        },
+        {
+          "text": "Remodel an existing dwelling.",
+          "decision": "exclude",
+          "reason": "Exclude changes to an existing structure."
+        }
+      ]
+    },
+    "addition_expansion": {
+      "inclusion": "Increase existing floor area or capacity.",
+      "exclusion": "Exclude standalone construction.",
+      "examples": [
+        {
+          "text": "Add a second story.",
+          "decision": "include",
+          "reason": "Increase existing floor area or capacity."
+        },
+        {
+          "text": "Build a detached house.",
+          "decision": "exclude",
+          "reason": "Exclude standalone construction."
+        }
+      ]
+    },
+    "renovation_alteration": {
+      "inclusion": "Change an existing assembly or layout.",
+      "exclusion": "Exclude like for like maintenance.",
+      "examples": [
+        {
+          "text": "Reconfigure interior rooms.",
+          "decision": "include",
+          "reason": "Change an existing assembly or layout."
+        },
+        {
+          "text": "Replace a worn faucet in kind.",
+          "decision": "exclude",
+          "reason": "Exclude like for like maintenance."
+        }
+      ]
+    },
+    "repair_maintenance": {
+      "inclusion": "Restore function or perform upkeep.",
+      "exclusion": "Exclude layout changes.",
+      "examples": [
+        {
+          "text": "Repair a leaking roof.",
+          "decision": "include",
+          "reason": "Restore function or perform upkeep."
+        },
+        {
+          "text": "Convert a garage to living space.",
+          "decision": "exclude",
+          "reason": "Exclude layout changes."
+        }
+      ]
+    },
+    "replacement": {
+      "inclusion": "Replace an existing component.",
+      "exclusion": "Exclude initial installation.",
+      "examples": [
+        {
+          "text": "Replace an existing furnace.",
+          "decision": "include",
+          "reason": "Replace an existing component."
+        },
+        {
+          "text": "Install a furnace in a new building.",
+          "decision": "exclude",
+          "reason": "Exclude initial installation."
+        }
+      ]
+    },
+    "demolition": {
+      "inclusion": "Remove existing construction.",
+      "exclusion": "Exclude removal of loose furnishings.",
+      "examples": [
+        {
+          "text": "Demolish a building.",
+          "decision": "include",
+          "reason": "Remove existing construction."
+        },
+        {
+          "text": "Move office furniture.",
+          "decision": "exclude",
+          "reason": "Exclude removal of loose furnishings."
+        }
+      ]
+    },
+    "change_of_use": {
+      "inclusion": "Change the occupied use of space.",
+      "exclusion": "Exclude finish updates without use change.",
+      "examples": [
+        {
+          "text": "Convert a warehouse to offices.",
+          "decision": "include",
+          "reason": "Change the occupied use of space."
+        },
+        {
+          "text": "Repaint an office.",
+          "decision": "exclude",
+          "reason": "Exclude finish updates without use change."
+        }
+      ]
+    },
+    "site_development": {
+      "inclusion": "Modify site conditions or infrastructure.",
+      "exclusion": "Exclude interior finish work.",
+      "examples": [
+        {
+          "text": "Grade a site.",
+          "decision": "include",
+          "reason": "Modify site conditions or infrastructure."
+        },
+        {
+          "text": "Paint interior walls.",
+          "decision": "exclude",
+          "reason": "Exclude interior finish work."
+        }
+      ]
+    },
+    "administrative": {
+      "inclusion": "Process permit records or approvals.",
+      "exclusion": "Exclude physical work itself.",
+      "examples": [
+        {
+          "text": "Extend a permit.",
+          "decision": "include",
+          "reason": "Process permit records or approvals."
+        },
+        {
+          "text": "Replace a roof.",
+          "decision": "exclude",
+          "reason": "Exclude physical work itself."
+        }
+      ]
+    },
+    "mixed": {
+      "inclusion": "Use when distinct lifecycle activities are present.",
+      "exclusion": "Exclude a single clearly identified activity.",
+      "examples": [
+        {
+          "text": "Demolish a shed and build an addition.",
+          "decision": "include",
+          "reason": "Use when distinct lifecycle activities are present."
+        },
+        {
+          "text": "Replace a window.",
+          "decision": "exclude",
+          "reason": "Exclude a single clearly identified activity."
+        }
+      ]
+    },
+    "unknown": {
+      "inclusion": "Use when lifecycle evidence is insufficient.",
+      "exclusion": "Exclude clearly described activities.",
+      "examples": [
+        {
+          "text": "Work to be determined.",
+          "decision": "include",
+          "reason": "Use when lifecycle evidence is insufficient."
+        },
+        {
+          "text": "Construct a new building.",
+          "decision": "exclude",
+          "reason": "Exclude clearly described activities."
+        }
+      ]
+    }
+  },
+  "trade_definitions": {
+    "general_construction": {
+      "inclusion": "Use for general building work without a more specific trade.",
+      "exclusion": "Exclude clearly identified specialist work alone.",
+      "examples": [
+        {
+          "text": "General construction of a dwelling.",
+          "decision": "include",
+          "reason": "Use for general building work without a more specific trade."
+        },
+        {
+          "text": "Electrical panel replacement.",
+          "decision": "exclude",
+          "reason": "Exclude clearly identified specialist work alone."
+        }
+      ]
+    },
+    "carpentry": {
+      "inclusion": "Use for carpentry and wood framing.",
+      "exclusion": "Exclude structural steel alone.",
+      "examples": [
+        {
+          "text": "Install wood framing.",
+          "decision": "include",
+          "reason": "Use for carpentry and wood framing."
+        },
+        {
+          "text": "Install steel columns.",
+          "decision": "exclude",
+          "reason": "Exclude structural steel alone."
+        }
+      ]
+    },
+    "concrete": {
+      "inclusion": "Use for concrete placement and finishing.",
+      "exclusion": "Exclude unrelated masonry.",
+      "examples": [
+        {
+          "text": "Pour concrete footings.",
+          "decision": "include",
+          "reason": "Use for concrete placement and finishing."
+        },
+        {
+          "text": "Install brick veneer.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated masonry."
+        }
+      ]
+    },
+    "masonry": {
+      "inclusion": "Use for brick, block and stone masonry.",
+      "exclusion": "Exclude concrete placement alone.",
+      "examples": [
+        {
+          "text": "Lay concrete block walls.",
+          "decision": "include",
+          "reason": "Use for brick, block and stone masonry."
+        },
+        {
+          "text": "Pour a slab.",
+          "decision": "exclude",
+          "reason": "Exclude concrete placement alone."
+        }
+      ]
+    },
+    "structural_steel": {
+      "inclusion": "Use for structural steel fabrication or installation.",
+      "exclusion": "Exclude decorative metalwork.",
+      "examples": [
+        {
+          "text": "Erect steel beams.",
+          "decision": "include",
+          "reason": "Use for structural steel fabrication or installation."
+        },
+        {
+          "text": "Paint a metal railing.",
+          "decision": "exclude",
+          "reason": "Exclude decorative metalwork."
+        }
+      ]
+    },
+    "electrical": {
+      "inclusion": "Use for electrical wiring and distribution.",
+      "exclusion": "Exclude equipment merely using power.",
+      "examples": [
+        {
+          "text": "Install a service panel.",
+          "decision": "include",
+          "reason": "Use for electrical wiring and distribution."
+        },
+        {
+          "text": "Replace a gas furnace.",
+          "decision": "exclude",
+          "reason": "Exclude equipment merely using power."
+        }
+      ]
+    },
+    "plumbing": {
+      "inclusion": "Use for water and sanitary piping.",
+      "exclusion": "Exclude site stormwater alone.",
+      "examples": [
+        {
+          "text": "Install water supply piping.",
+          "decision": "include",
+          "reason": "Use for water and sanitary piping."
+        },
+        {
+          "text": "Grade a driveway.",
+          "decision": "exclude",
+          "reason": "Exclude site stormwater alone."
+        }
+      ]
+    },
+    "mechanical": {
+      "inclusion": "Use for mechanical equipment without a more specific trade.",
+      "exclusion": "Exclude identified HVAC or plumbing alone.",
+      "examples": [
+        {
+          "text": "Install process mechanical equipment.",
+          "decision": "include",
+          "reason": "Use for mechanical equipment without a more specific trade."
+        },
+        {
+          "text": "Replace a furnace.",
+          "decision": "exclude",
+          "reason": "Exclude identified HVAC or plumbing alone."
+        }
+      ]
+    },
+    "hvac": {
+      "inclusion": "Use for heating, ventilation and cooling.",
+      "exclusion": "Exclude unrelated machinery.",
+      "examples": [
+        {
+          "text": "Install an air conditioner.",
+          "decision": "include",
+          "reason": "Use for heating, ventilation and cooling."
+        },
+        {
+          "text": "Install a passenger elevator.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated machinery."
+        }
+      ]
+    },
+    "roofing": {
+      "inclusion": "Use for roof assembly installation and repair.",
+      "exclusion": "Exclude rooftop equipment alone.",
+      "examples": [
+        {
+          "text": "Replace roof shingles.",
+          "decision": "include",
+          "reason": "Use for roof assembly installation and repair."
+        },
+        {
+          "text": "Install rooftop solar panels.",
+          "decision": "exclude",
+          "reason": "Exclude rooftop equipment alone."
+        }
+      ]
+    },
+    "glazing": {
+      "inclusion": "Use for installation of glazing systems.",
+      "exclusion": "Exclude opaque door work alone.",
+      "examples": [
+        {
+          "text": "Install storefront glazing.",
+          "decision": "include",
+          "reason": "Use for installation of glazing systems."
+        },
+        {
+          "text": "Replace a solid wood door.",
+          "decision": "exclude",
+          "reason": "Exclude opaque door work alone."
+        }
+      ]
+    },
+    "painting": {
+      "inclusion": "Use for application of paint and coatings.",
+      "exclusion": "Exclude replacement of finishes alone.",
+      "examples": [
+        {
+          "text": "Paint interior walls.",
+          "decision": "include",
+          "reason": "Use for application of paint and coatings."
+        },
+        {
+          "text": "Replace drywall.",
+          "decision": "exclude",
+          "reason": "Exclude replacement of finishes alone."
+        }
+      ]
+    },
+    "drywall": {
+      "inclusion": "Use for gypsum board installation or finishing.",
+      "exclusion": "Exclude painting alone.",
+      "examples": [
+        {
+          "text": "Install gypsum board.",
+          "decision": "include",
+          "reason": "Use for gypsum board installation or finishing."
+        },
+        {
+          "text": "Paint gypsum board.",
+          "decision": "exclude",
+          "reason": "Exclude painting alone."
+        }
+      ]
+    },
+    "fire_protection": {
+      "inclusion": "Use for fire suppression and alarm systems.",
+      "exclusion": "Exclude domestic plumbing alone.",
+      "examples": [
+        {
+          "text": "Install fire sprinklers.",
+          "decision": "include",
+          "reason": "Use for fire suppression and alarm systems."
+        },
+        {
+          "text": "Replace a kitchen sink.",
+          "decision": "exclude",
+          "reason": "Exclude domestic plumbing alone."
+        }
+      ]
+    },
+    "excavation": {
+      "inclusion": "Use for digging and earth removal.",
+      "exclusion": "Exclude landscaping alone.",
+      "examples": [
+        {
+          "text": "Excavate a trench.",
+          "decision": "include",
+          "reason": "Use for digging and earth removal."
+        },
+        {
+          "text": "Plant shrubs.",
+          "decision": "exclude",
+          "reason": "Exclude landscaping alone."
+        }
+      ]
+    },
+    "demolition": {
+      "inclusion": "Use for removal of constructed elements.",
+      "exclusion": "Exclude routine fixture servicing.",
+      "examples": [
+        {
+          "text": "Demolish partitions.",
+          "decision": "include",
+          "reason": "Use for removal of constructed elements."
+        },
+        {
+          "text": "Service a furnace.",
+          "decision": "exclude",
+          "reason": "Exclude routine fixture servicing."
+        }
+      ]
+    },
+    "solar": {
+      "inclusion": "Use for solar energy installation.",
+      "exclusion": "Exclude unrelated electrical work alone.",
+      "examples": [
+        {
+          "text": "Install photovoltaic panels.",
+          "decision": "include",
+          "reason": "Use for solar energy installation."
+        },
+        {
+          "text": "Replace a service panel.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated electrical work alone."
+        }
+      ]
+    },
+    "waterproofing": {
+      "inclusion": "Use for installation of waterproof barriers.",
+      "exclusion": "Exclude ordinary plumbing repair.",
+      "examples": [
+        {
+          "text": "Waterproof a foundation wall.",
+          "decision": "include",
+          "reason": "Use for installation of waterproof barriers."
+        },
+        {
+          "text": "Repair a faucet.",
+          "decision": "exclude",
+          "reason": "Exclude ordinary plumbing repair."
+        }
+      ]
+    },
+    "landscaping": {
+      "inclusion": "Use for planting and landscape work.",
+      "exclusion": "Exclude fencing alone.",
+      "examples": [
+        {
+          "text": "Plant trees.",
+          "decision": "include",
+          "reason": "Use for planting and landscape work."
+        },
+        {
+          "text": "Install a fence.",
+          "decision": "exclude",
+          "reason": "Exclude fencing alone."
+        }
+      ]
+    },
+    "elevator": {
+      "inclusion": "Use for elevator installation or modernization.",
+      "exclusion": "Exclude temporary material hoists.",
+      "examples": [
+        {
+          "text": "Modernize a passenger elevator.",
+          "decision": "include",
+          "reason": "Use for elevator installation or modernization."
+        },
+        {
+          "text": "Rent a material hoist.",
+          "decision": "exclude",
+          "reason": "Exclude temporary material hoists."
+        }
+      ]
+    },
+    "other": {
+      "inclusion": "Use for an identified trade outside the list.",
+      "exclusion": "Exclude missing trade information.",
+      "examples": [
+        {
+          "text": "Install specialized process equipment.",
+          "decision": "include",
+          "reason": "Use for an identified trade outside the list."
+        },
+        {
+          "text": "Work unspecified.",
+          "decision": "exclude",
+          "reason": "Exclude missing trade information."
+        }
+      ]
+    },
+    "unknown": {
+      "inclusion": "Use when the trade cannot be determined.",
+      "exclusion": "Exclude clearly identified trades.",
+      "examples": [
+        {
+          "text": "Work unspecified.",
+          "decision": "include",
+          "reason": "Use when the trade cannot be determined."
+        },
+        {
+          "text": "Install plumbing.",
+          "decision": "exclude",
+          "reason": "Exclude clearly identified trades."
+        }
+      ]
+    }
+  },
+  "building_use_definitions": {
+    "residential": {
+      "inclusion": "Use for dwellings when the subtype is unknown.",
+      "exclusion": "Exclude exclusively commercial space.",
+      "examples": [
+        {
+          "text": "Renovate a residence.",
+          "decision": "include",
+          "reason": "Use for dwellings when the subtype is unknown."
+        },
+        {
+          "text": "Renovate a retail store.",
+          "decision": "exclude",
+          "reason": "Exclude exclusively commercial space."
+        }
+      ]
+    },
+    "single_family_residential": {
+      "inclusion": "Use for a single family dwelling.",
+      "exclusion": "Exclude multifamily buildings.",
+      "examples": [
+        {
+          "text": "Build a detached house.",
+          "decision": "include",
+          "reason": "Use for a single family dwelling."
+        },
+        {
+          "text": "Build an apartment block.",
+          "decision": "exclude",
+          "reason": "Exclude multifamily buildings."
+        }
+      ]
+    },
+    "multifamily_residential": {
+      "inclusion": "Use for buildings containing multiple dwellings.",
+      "exclusion": "Exclude a single family dwelling.",
+      "examples": [
+        {
+          "text": "Renovate an apartment building.",
+          "decision": "include",
+          "reason": "Use for buildings containing multiple dwellings."
+        },
+        {
+          "text": "Renovate a detached house.",
+          "decision": "exclude",
+          "reason": "Exclude a single family dwelling."
+        }
+      ]
+    },
+    "commercial": {
+      "inclusion": "Use for commercial space without a narrower supported use.",
+      "exclusion": "Exclude industrial production.",
+      "examples": [
+        {
+          "text": "Fit out a retail store.",
+          "decision": "include",
+          "reason": "Use for commercial space without a narrower supported use."
+        },
+        {
+          "text": "Install factory production equipment.",
+          "decision": "exclude",
+          "reason": "Exclude industrial production."
+        }
+      ]
+    },
+    "industrial": {
+      "inclusion": "Use for industrial production or processing space.",
+      "exclusion": "Exclude ordinary retail.",
+      "examples": [
+        {
+          "text": "Modify a factory.",
+          "decision": "include",
+          "reason": "Use for industrial production or processing space."
+        },
+        {
+          "text": "Renovate a shop.",
+          "decision": "exclude",
+          "reason": "Exclude ordinary retail."
+        }
+      ]
+    },
+    "institutional": {
+      "inclusion": "Use for institutional buildings without a narrower supported use.",
+      "exclusion": "Exclude private dwellings.",
+      "examples": [
+        {
+          "text": "Renovate a civic institution.",
+          "decision": "include",
+          "reason": "Use for institutional buildings without a narrower supported use."
+        },
+        {
+          "text": "Remodel a house.",
+          "decision": "exclude",
+          "reason": "Exclude private dwellings."
+        }
+      ]
+    },
+    "educational": {
+      "inclusion": "Use for educational facilities.",
+      "exclusion": "Exclude unrelated offices.",
+      "examples": [
+        {
+          "text": "Renovate a school.",
+          "decision": "include",
+          "reason": "Use for educational facilities."
+        },
+        {
+          "text": "Renovate an office.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated offices."
+        }
+      ]
+    },
+    "healthcare": {
+      "inclusion": "Use for healthcare facilities.",
+      "exclusion": "Exclude unrelated commercial space.",
+      "examples": [
+        {
+          "text": "Renovate a hospital ward.",
+          "decision": "include",
+          "reason": "Use for healthcare facilities."
+        },
+        {
+          "text": "Renovate a retail store.",
+          "decision": "exclude",
+          "reason": "Exclude unrelated commercial space."
+        }
+      ]
+    },
+    "mixed_use": {
+      "inclusion": "Use when multiple building uses are documented.",
+      "exclusion": "Exclude a single use.",
+      "examples": [
+        {
+          "text": "Build retail space with apartments.",
+          "decision": "include",
+          "reason": "Use when multiple building uses are documented."
+        },
+        {
+          "text": "Build only apartments.",
+          "decision": "exclude",
+          "reason": "Exclude a single use."
+        }
+      ]
+    },
+    "infrastructure": {
+      "inclusion": "Use for public works and infrastructure assets.",
+      "exclusion": "Exclude ordinary occupied buildings.",
+      "examples": [
+        {
+          "text": "Construct a transit facility.",
+          "decision": "include",
+          "reason": "Use for public works and infrastructure assets."
+        },
+        {
+          "text": "Build a detached house.",
+          "decision": "exclude",
+          "reason": "Exclude ordinary occupied buildings."
+        }
+      ]
+    },
+    "accessory_structure": {
+      "inclusion": "Use for a subordinate structure serving a primary building.",
+      "exclusion": "Exclude the primary building.",
+      "examples": [
+        {
+          "text": "Build a detached garage.",
+          "decision": "include",
+          "reason": "Use for a subordinate structure serving a primary building."
+        },
+        {
+          "text": "Build the main house.",
+          "decision": "exclude",
+          "reason": "Exclude the primary building."
+        }
+      ]
+    },
+    "unknown": {
+      "inclusion": "Use when building use is not stated or inferable.",
+      "exclusion": "Exclude explicitly stated uses.",
+      "examples": [
+        {
+          "text": "Work location unspecified.",
+          "decision": "include",
+          "reason": "Use when building use is not stated or inferable."
+        },
+        {
+          "text": "Renovate a school.",
+          "decision": "exclude",
+          "reason": "Exclude explicitly stated uses."
+        }
+      ]
+    }
+  }
+}

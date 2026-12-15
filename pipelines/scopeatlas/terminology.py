@@ -22,6 +22,7 @@ from .preprocessing import (
     normalize_with_offsets,
     original_span,
 )
+from .taxonomy_schema import scope_terms
 
 DEFAULT_CONFIG = Path(__file__).with_name("terminology.json")
 _ABBREVIATION = re.compile(r"\b[A-Z][A-Z0-9]{1,5}\b")
@@ -46,7 +47,9 @@ _WORD = re.compile(r"\b[a-z][a-z0-9]+\b")
 def load_config(path: Path = DEFAULT_CONFIG) -> dict:
     config = json.loads(path.read_text())
     taxonomy = load_taxonomy()
-    scopes = {node["id"] for node in taxonomy["scopes"]} - {"other.unknown"}
+    scopes = {
+        node["id"] for node in taxonomy["scopes"] if node.get("status", "active") == "active"
+    } - {"other.unknown"}
     if (
         not config.get("version")
         or config.get("taxonomy_version") != taxonomy["taxonomy_version"]
@@ -275,7 +278,7 @@ def analyze(
     phrases = {
         (_phrase(term), node["id"])
         for node in taxonomy["scopes"]
-        for term in node["terms"]
+        for term in scope_terms(node)
     }
     phrases.update(
         (_phrase(term), alias["scope_id"])

@@ -12,6 +12,7 @@ from typing import Any
 
 from .core import load_taxonomy, normalize_text
 from .preprocessing import is_negated, normalize_with_offsets, original_span
+from .taxonomy_schema import scope_terms
 
 DEFAULT_CONFIG = Path(__file__).with_name("weak_supervision.json")
 
@@ -25,7 +26,9 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         raise ValueError("weak supervision config needs a version")
     if not isinstance(config.get("use_taxonomy_phrases"), bool):
         raise TypeError("use_taxonomy_phrases must be a boolean")
-    valid_scopes = {node["id"] for node in taxonomy["scopes"]} - {"other.unknown"}
+    valid_scopes = {
+        node["id"] for node in taxonomy["scopes"] if node.get("status", "active") == "active"
+    } - {"other.unknown"}
     seen = set()
     for kind in ("keyword_rules", "crosswalks"):
         if not isinstance(config.get(kind), list):
@@ -105,10 +108,10 @@ class WeakSupervisor:
                 {
                     "id": "taxonomy:" + node["id"],
                     "scope_id": node["id"],
-                    "phrases": node["terms"],
+                    "phrases": scope_terms(node),
                 }
                 for node in taxonomy["scopes"]
-                if node["id"] != "other.unknown" and node["terms"]
+                if node["id"] != "other.unknown" and scope_terms(node)
             )
 
     def label(self, record: dict[str, Any]) -> dict[str, Any]:
