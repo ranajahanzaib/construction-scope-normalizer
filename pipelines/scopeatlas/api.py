@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 import json
 import os
 import secrets
@@ -7,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import polars as pl
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 
@@ -417,3 +419,35 @@ def export_reviews():
         "annotation_status": "approved legacy annotations only",
         "items": legacy_export(),
     }
+
+
+def _spreadsheet_cell(value: Any) -> str:
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    if text.lstrip().startswith(("=", "+", "-", "@", "\t", "\r", "\n")):
+        return "'" + text
+    return text
+
+
+@app.get("/api/v1/reviews/export.csv")
+def export_reviews_csv():
+    columns = (
+        "record_id",
+        "annotation_id",
+        "reviewer_id",
+        "annotation_status",
+        "primary_scope",
+        "secondary_scopes",
+        "trades",
+        "reviewer_notes",
+        "created_at",
+    )
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=columns, lineterminator="\r\n")
+    writer.writeheader()
+    for item in legacy_export():
+        writer.writerow({key: _spreadsheet_cell(item.get(key, "")) for key in columns})
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=approved-reviews.csv"},
+    )

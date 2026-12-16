@@ -4,6 +4,7 @@ import json
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -17,8 +18,29 @@ def sources() -> list[dict]:
 def fetch_source(
     source: dict, limit: int | None = None, page_size: int = 500
 ) -> Iterator[dict]:
-    host = source["portal"].replace("https://", "")
-    base = f"https://{host}/resource/{source['dataset_id']}.json"
+    configured = next(
+        (
+            item
+            for item in sources()
+            if item["id"] == source.get("id")
+            and item["portal"] == source.get("portal")
+            and item["dataset_id"] == source.get("dataset_id")
+        ),
+        None,
+    )
+    if configured is None:
+        raise ValueError("Only configured public data sources can be fetched")
+    portal = urlsplit(configured["portal"])
+    if (
+        portal.scheme != "https"
+        or not portal.hostname
+        or portal.username
+        or portal.password
+        or portal.port is not None
+    ):
+        raise ValueError("Configured source portal must be a plain HTTPS origin")
+    source = configured
+    base = f"{configured['portal']}/resource/{configured['dataset_id']}.json"
     select = list(
         dict.fromkeys(
             [
@@ -39,7 +61,7 @@ def fetch_source(
     offset = 0
     client = httpx.Client(
         timeout=45,
-        follow_redirects=True,
+        follow_redirects=False,
         headers={"User-Agent": "ScopeAtlas research ingestion/0.1 (public open data)"},
     )
     try:
@@ -54,6 +76,8 @@ def fetch_source(
             for attempt in range(5):
                 try:
                     response = client.get(base, params=params)
+                    if response.is_redirect:
+                        raise ValueError("Source redirects are not followed")
                     if response.status_code in (429, 500, 502, 503, 504):
                         time.sleep(min(2**attempt, 15))
                         continue

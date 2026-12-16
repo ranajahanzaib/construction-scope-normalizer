@@ -98,3 +98,5 @@ models/registry/generated/**
 /services/api/scopeatlas
 .pytest_cache
 .ruff_cache
+/apps/web/playwright-report/
+/apps/web/test-results/

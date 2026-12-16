@@ -53,4 +53,12 @@ jobs:
             cache: pnpm,
             cache-dependency-path: apps/web/pnpm-lock.yaml,
           }
-      - run: cd apps/web && pnpm install --frozen-lockfile && pnpm lint && pnpm exec tsc --noEmit && pnpm build
+      - run: cd apps/web && pnpm install --frozen-lockfile
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra dev --locked
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: pnpm lint && pnpm exec tsc --noEmit && pnpm exec next build --webpack && pnpm test:e2e
+        working-directory: apps/web
+        env:
+          SCOPEATLAS_API_ORIGIN: http://127.0.0.1:8001
