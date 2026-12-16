@@ -16,6 +16,7 @@ test("classifies permit descriptions and renders untrusted text as text", async 
 test("filters permits and records an approved human review", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Review studio" }).click();
+  await expect(page.getByRole("button", { name: /Replace existing roof/ })).toBeVisible();
   const search = page.getByRole("textbox", { name: "Search ingested permits" });
   await search.fill("bathroom renovation");
   await search.press("Enter");
