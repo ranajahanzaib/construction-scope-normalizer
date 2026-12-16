@@ -140,7 +140,68 @@
       ],
       "work_type_fields": [
         "division"
-      ]
+      ],
+      "where": "numstring IS NOT NULL AND numstring != '' AND description IS NOT NULL AND description != ''"
+    },
+    {
+      "id": "nyc-dob-now-approved-permits",
+      "municipality_id": "new-york-ny",
+      "city": "New York City",
+      "dataset_id": "rbx6-tga4",
+      "portal": "https://data.cityofnewyork.us",
+      "url": "https://data.cityofnewyork.us/Housing-Development/DOB-NOW-Build-Approved-Permits/rbx6-tga4",
+      "record_granularity": "approved DOB NOW work permit records; excludes electrical, elevator, and limited alteration permits in separate datasets",
+      "description_fields": [
+        "job_description"
+      ],
+      "date_field": "issued_date",
+      "id_field": "work_permit",
+      "latitude_field": "latitude",
+      "longitude_field": "longitude",
+      "project_group_field": "job_filing_number",
+      "permit_type_fields": [
+        "work_type"
+      ],
+      "work_type_fields": [
+        "work_type"
+      ],
+      "verified_schema_at": "2026-12-16",
+      "license_status": "NYC Open Data terms apply; review use and redistribution conditions before publication",
+      "updated_field": ":updated_at"
+    },
+    {
+      "id": "philadelphia-building-zoning-permits",
+      "municipality_id": "philadelphia-pa",
+      "city": "Philadelphia",
+      "dataset_id": "permits",
+      "adapter": "json",
+      "portal": "https://phl.carto.com",
+      "request_url": "https://phl.carto.com/api/v2/sql",
+      "url": "https://opendataphilly.org/datasets/licenses-and-inspections-building-and-zoning-permits/",
+      "record_granularity": "building and zoning permit records from the Department of Licenses and Inspections; permit types and scope categories vary",
+      "description_fields": [
+        "approvedscopeofwork",
+        "permitdescription"
+      ],
+      "date_field": "permitissuedate",
+      "id_field": "permitnumber",
+      "latitude_field": "latitude",
+      "longitude_field": "longitude",
+      "permit_type_fields": [
+        "permittype"
+      ],
+      "work_type_fields": [
+        "typeofwork",
+        "approvedscopeofwork"
+      ],
+      "records_path": "rows",
+      "pagination_param": "q",
+      "pagination_query": "SELECT permitnumber, approvedscopeofwork, permitdescription, permitissuedate, permittype, typeofwork, geocode_y AS latitude, geocode_x AS longitude FROM permits WHERE permitissuedate IS NOT NULL ORDER BY cartodb_id LIMIT {limit} OFFSET {offset}",
+      "request_params": {
+        "format": "json"
+      },
+      "verified_schema_at": "2026-12-16",
+      "license_status": "City of Philadelphia License; read its terms and redistribution conditions before publication"
     }
   ]
 }

@@ -27,13 +27,15 @@ Run these from separate terminals starting at the root. The gateway defaults to 
 ```sh
 uv run scopeatlas sources
 uv run scopeatlas ingest austin-construction-permits --limit 1000
+uv run scopeatlas ingest nyc-dob-now-approved-permits --limit 1000 --rate-limit 0.5
+uv run scopeatlas ingest nyc-dob-now-approved-permits --input local-permits.parquet
 uv run scopeatlas preprocess datasets/processed/austin-construction-permits.jsonl
 uv run scopeatlas weak-label datasets/processed/austin-construction-permits-processed.jsonl
 uv run scopeatlas splits datasets/processed/austin-construction-permits.jsonl
 uv run scopeatlas export-reviewed
 ```
 
-Use `--output PATH` to change file destinations. Ingestion accepts JSONL or Parquet output. Weak labeling accepts `--config`, `--gold` and `--report`. Splits accept `--seed` and `--method`. See [split protocols](split-protocols.md) for temporal, adaptation and ablation commands. See [weak supervision](weak-supervision.md) and [human review](human-review.md).
+Use `--output PATH` to change file destinations. Ingestion accepts JSONL or Parquet output. A network import stores page checkpoints in a SQLite sidecar next to its output; use `--checkpoint PATH` to choose another location. `--page-size` and `--rate-limit` configure paging. `--input PATH` imports a local CSV, JSON, JSONL, or Parquet file using the selected source's field mapping. Weak labeling accepts `--config`, `--gold` and `--report`. Splits accept `--seed` and `--method`. See [split protocols](split-protocols.md) for temporal, adaptation and ablation commands. See [weak supervision](weak-supervision.md) and [human review](human-review.md).
 
 The Make targets below accept paths through variables. Quote paths containing spaces when invoking the CLI directly.
 

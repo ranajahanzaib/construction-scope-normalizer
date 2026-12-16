@@ -88,6 +88,7 @@ __pycache__/
 *.parquet
 *.jsonl
 datasets/raw/**
+datasets/checkpoints/**
 datasets/processed/**
 datasets/annotations/**
 datasets/splits/**

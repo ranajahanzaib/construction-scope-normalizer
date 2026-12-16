@@ -71,12 +71,36 @@ def test_entity_candidates_mark_negation_uncertainty_and_existing_context():
 
 def test_city_folds_exclude_exact_description_overlap():
     records = [
-        {"record_id": "a1", "municipality_id": "city-a", "description": "Roof replacement", "project_group_id": "p1"},
-        {"record_id": "a2", "municipality_id": "city-a", "description": "New electrical panel", "project_group_id": "shared-project"},
-        {"record_id": "b1", "municipality_id": "city-b", "description": " roof   replacement ", "project_group_id": "p9"},
-        {"record_id": "b2", "municipality_id": "city-b", "description": "Unrelated concrete foundation", "project_group_id": "shared-project"},
+        {
+            "record_id": "a1",
+            "municipality_id": "city-a",
+            "description": "Roof replacement",
+            "project_group_id": "p1",
+        },
+        {
+            "record_id": "a2",
+            "municipality_id": "city-a",
+            "description": "New electrical panel",
+            "project_group_id": "shared-project",
+        },
+        {
+            "record_id": "b1",
+            "municipality_id": "city-b",
+            "description": " roof   replacement ",
+            "project_group_id": "p9",
+        },
+        {
+            "record_id": "b2",
+            "municipality_id": "city-b",
+            "description": "Unrelated concrete foundation",
+            "project_group_id": "shared-project",
+        },
     ]
-    city_a = next(f for f in city_held_out_folds(records) if f["held_out_municipality"] == "city-a")
+    city_a = next(
+        f
+        for f in city_held_out_folds(records)
+        if f["held_out_municipality"] == "city-a"
+    )
     assert city_a["test_record_ids"] == ["a1", "a2"]
     assert city_a["train_record_ids"] == ["b2"]
     assert city_a["excluded_overlap_record_ids"] == ["b1"]
@@ -91,6 +115,8 @@ def test_source_manifest_has_official_ids_and_descriptive_fields():
         "gwh9-jnip",
         "i98e-djp9",
         "rcm3-fn58",
+        "rbx6-tga4",
+        "permits",
     }
     assert all(
         s["url"].startswith("https://") and s["description_fields"] for s in configured

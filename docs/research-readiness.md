@@ -4,7 +4,7 @@ ScopeAtlas provides tools for exploring municipal permit descriptions and prepar
 
 ## Available workflows
 
-- Ingest records from six configured Socrata sources into canonical JSONL or Parquet files.
+- Ingest records from eight configured municipal sources into canonical JSONL or Parquet files using resumable checkpoints and source-specific adapters.
 - Normalize descriptions, generate transparent weak-label candidates, and inspect rule-based classifications.
 - Capture draft and approved human annotations in a local append-only history and export approved labels.
 - Train a CPU-compatible TF-IDF/logistic-regression baseline from approved annotations.
