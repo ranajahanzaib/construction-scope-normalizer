@@ -95,6 +95,8 @@ def _signature(item):
         item.get("primary_scope"),
         tuple(sorted(set(item.get("secondary_scopes", [])))),
         tuple(sorted(set(item.get("trades", [])))),
+        item.get("construction_lifecycle"),
+        item.get("building_use"),
         bool(item.get("insufficient_information")),
     )
 

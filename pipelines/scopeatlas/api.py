@@ -43,6 +43,8 @@ class AnnotationRequest(BaseModel):
     primary_scope: str | None = Field(default=None, max_length=120)
     secondary_scopes: list[str] = Field(default_factory=list, max_length=20)
     trades: list[str] = Field(default_factory=list, max_length=20)
+    construction_lifecycle: str | None = Field(default=None, max_length=120)
+    building_use: str | None = Field(default=None, max_length=120)
     evidence_spans: list[dict[str, Any]] = Field(default_factory=list, max_length=40)
     reviewer_notes: str = Field(default="", max_length=4000)
     insufficient_information: bool = False
@@ -260,11 +262,24 @@ def _validated_annotation(request: AnnotationRequest, require_permit=True):
         raise HTTPException(status_code=422, detail="Unknown secondary taxonomy scope")
     if any(trade not in trade_ids for trade in request.trades):
         raise HTTPException(status_code=422, detail="Unknown trade label")
+    if (
+        request.construction_lifecycle is not None
+        and request.construction_lifecycle not in taxonomy["lifecycle"]
+    ):
+        raise HTTPException(status_code=422, detail="Unknown lifecycle label")
+    if (
+        request.building_use is not None
+        and request.building_use not in taxonomy["building_use"]
+    ):
+        raise HTTPException(status_code=422, detail="Unknown building use label")
     if require_permit:
         _permit(request.record_id)
     if request.insufficient_information:
         request.primary_scope = None
         request.secondary_scopes = []
+        request.trades = []
+        request.construction_lifecycle = None
+        request.building_use = None
     return {
         **request.model_dump(exclude={"reason"}),
         "taxonomy_version": taxonomy["taxonomy_version"],
@@ -438,6 +453,8 @@ def export_reviews_csv():
         "primary_scope",
         "secondary_scopes",
         "trades",
+        "construction_lifecycle",
+        "building_use",
         "reviewer_notes",
         "created_at",
     )

@@ -41,6 +41,7 @@ type Taxonomy = {
   }[];
   lifecycle: string[];
   trades: string[];
+  building_use: string[];
 };
 type Review = {
   annotation_id: string;
@@ -81,6 +82,8 @@ export default function Home() {
     [scopeId, setScopeId] = useState(""),
     [secondaryScopes, setSecondaryScopes] = useState<string[]>([]),
     [selectedTrades, setSelectedTrades] = useState<string[]>([]),
+    [lifecycle, setLifecycle] = useState(""),
+    [buildingUse, setBuildingUse] = useState(""),
     [reviewHistory, setReviewHistory] = useState<Review[]>([]),
     [reviewNotes, setReviewNotes] = useState(""),
     [insufficient, setInsufficient] = useState(false),
@@ -93,6 +96,17 @@ export default function Home() {
     [result, setResult] = useState<Result | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  function selectPermit(id: string) {
+    setSelectedId(id);
+    setScopeId("");
+    setSecondaryScopes([]);
+    setSelectedTrades([]);
+    setLifecycle("");
+    setBuildingUse("");
+    setInsufficient(false);
+    setReviewNotes("");
+    setReviewMessage("");
+  }
   async function loadPermits(query = "") {
     try {
       const r = await fetch(
@@ -105,7 +119,7 @@ export default function Home() {
         data.items.length &&
         !data.items.some((p: Permit) => p.record_id === selectedId)
       )
-        setSelectedId(data.items[0].record_id);
+        selectPermit(data.items[0].record_id);
     } catch (e) {
       setReviewMessage(
         e instanceof Error ? e.message : "Could not load permits",
@@ -126,6 +140,8 @@ export default function Home() {
           primary_scope: insufficient ? null : scopeId,
           secondary_scopes: secondaryScopes,
           trades: selectedTrades,
+          construction_lifecycle: insufficient ? null : lifecycle || null,
+          building_use: insufficient ? null : buildingUse || null,
           evidence_spans: [],
           reviewer_notes: reviewNotes,
           insufficient_information: insufficient,
@@ -645,8 +661,7 @@ export default function Home() {
                     key={p.record_id}
                     className={`queue-item ${selectedId === p.record_id ? "selected" : ""}`}
                     onClick={() => {
-                      setSelectedId(p.record_id);
-                      setReviewMessage("");
+                      selectPermit(p.record_id);
                     }}
                   >
                     <small>
@@ -761,6 +776,24 @@ export default function Home() {
                         <option key={t} value={t}>
                           {t.replaceAll("_", " ")}
                         </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="review-field">
+                    LIFECYCLE
+                    <select value={lifecycle} onChange={(e) => setLifecycle(e.target.value)}>
+                      <option value="">Not annotated</option>
+                      {taxonomy?.lifecycle.map((value) => (
+                        <option key={value} value={value}>{value.replaceAll("_", " ")}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="review-field">
+                    BUILDING USE
+                    <select value={buildingUse} onChange={(e) => setBuildingUse(e.target.value)}>
+                      <option value="">Not annotated</option>
+                      {taxonomy?.building_use.map((value) => (
+                        <option key={value} value={value}>{value.replaceAll("_", " ")}</option>
                       ))}
                     </select>
                   </label>
