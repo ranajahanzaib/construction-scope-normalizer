@@ -24,6 +24,7 @@ The local Python research API runs on port 8000 with `make api`. Interactive req
 | `GET /api/v1/review-queue; GET /api/v1/review-agreement` | Admin: priority factors and agreement. |
 | `POST /api/v1/review-exports` | Admin: create or retrieve a versioned snapshot. |
 | `GET /api/v1/reviews/export` | Return approved legacy annotations. Managed review exports use the versioned endpoint. |
+| `GET /api/v1/reviews/export.csv` | Download approved legacy annotations as spreadsheet-safe CSV. |
 
 ```sh
 curl -s http://localhost:8000/health

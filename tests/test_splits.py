@@ -195,6 +195,30 @@ def test_text_features_are_fitted_on_training_rows_only(monkeypatch):
     ]
 
 
+def test_classifier_fit_receives_only_training_partition_labels(monkeypatch):
+    from scopeatlas import split_evaluation
+
+    records = sample()
+    manifest = build_manifest(records, "city")
+    fitted_labels = []
+    original = split_evaluation.LogisticRegression
+
+    class RecordingClassifier(original):
+        def fit(self, features, labels):
+            fitted_labels.append(list(labels))
+            return super().fit(features, labels)
+
+    monkeypatch.setattr(split_evaluation, "LogisticRegression", RecordingClassifier)
+    evaluate_manifest(records, manifest, ["description"])
+    by_id = {record["record_id"]: record for record in records}
+    expected = [
+        [by_id[record_id]["scope_id"] for record_id in fold["train_record_ids"]]
+        for fold in manifest["folds"]
+        if not fold.get("unavailable")
+    ]
+    assert fitted_labels == expected
+
+
 def test_canonicalize_preserves_configured_project_links():
     source = {
         "id": "s",
