@@ -164,6 +164,22 @@ def main():
     tr.add_argument(
         "--output", type=Path, default=ROOT / "models/artifacts/tfidf-logreg.joblib"
     )
+    family = sub.add_parser("train-family", help="train a model family on a fixed split")
+    family.add_argument("annotations", type=Path)
+    family.add_argument("manifest", type=Path)
+    family.add_argument("--family", choices=("word", "character", "svm", "lightgbm", "sentence", "hybrid"), required=True)
+    family.add_argument("--tasks", nargs="+", choices=("scope", "lifecycle", "trades", "building_use"), default=["scope", "lifecycle", "trades", "building_use"])
+    family.add_argument("--fold", type=int, default=0)
+    family.add_argument("--encoder", type=Path, help="local sentence encoder directory")
+    family.add_argument("--threshold", type=float, default=0.5)
+    family.add_argument("--output", type=Path, required=True)
+    predict_family = sub.add_parser("predict-family", help="predict with a trusted local training bundle")
+    predict_family.add_argument("artifact", type=Path)
+    predict_family.add_argument("input", type=Path, help="JSONL or Parquet rows with descriptions")
+    predict_family.add_argument("--output", type=Path, required=True)
+    predict_family.add_argument("--neighbors", type=int, default=0)
+    compare = sub.add_parser("compare-families", help="compare reports from the same split")
+    compare.add_argument("reports", type=Path, nargs="+")
     ev = sub.add_parser("evaluate")
     ev.add_argument("annotations", type=Path)
     ev.add_argument("--group", default="municipality_id")
@@ -551,6 +567,54 @@ def main():
             print(f"Wrote evaluation to {args.output}")
         else:
             print(json.dumps(report, indent=2))
+        return
+    if args.cmd == "train-family":
+        import joblib
+
+        from .training import train_family
+
+        report_path = args.output.with_suffix(".json")
+        if args.output == report_path or args.output.resolve() in {
+            args.annotations.resolve(), args.manifest.resolve()
+        } or report_path.resolve() in {args.annotations.resolve(), args.manifest.resolve()}:
+            raise SystemExit("Artifact and report paths must differ from the inputs")
+        try:
+            bundle = train_family(rows(args.annotations), json.loads(args.manifest.read_text()),
+                                  fold=args.fold, family=args.family, tasks=args.tasks,
+                                  encoder_path=args.encoder, threshold=args.threshold)
+        except (ValueError, ImportError) as exc:
+            raise SystemExit(str(exc)) from exc
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(bundle, args.output)
+        report_path.write_text(json.dumps(bundle.metadata, indent=2) + "\n")
+        print(f"Wrote {args.output} and {report_path}")
+        return
+    if args.cmd == "predict-family":
+        import joblib
+
+        from .training import description
+
+        if args.neighbors < 0 or args.output.resolve() in {args.artifact.resolve(), args.input.resolve()}:
+            raise SystemExit("Neighbors must be nonnegative and output must differ from inputs")
+        bundle = joblib.load(args.artifact)
+        texts = [description(row) for row in rows(args.input)]
+        if not texts or any(not text.strip() for text in texts):
+            raise SystemExit("Prediction requires nonempty descriptions")
+        try:
+            predictions = bundle.predict(texts, neighbors=args.neighbors)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        write_rows(args.output, predictions)
+        return
+    if args.cmd == "compare-families":
+        reports = [json.loads(path.read_text()) for path in args.reports]
+        keys = ("dataset_sha256", "manifest_sha256", "taxonomy_version", "fold", "split_method", "tasks", "threshold")
+        if any(any(report.get(key) != reports[0].get(key) for key in keys) for report in reports[1:]):
+            raise SystemExit("Reports must use the same dataset, fold, tasks and threshold")
+        if len({r["family"] for r in reports}) != len(reports):
+            raise SystemExit("Supply one report per family")
+        print(json.dumps({"split": {key: reports[0][key] for key in keys},
+                          "families": {r["family"]: r["evaluation"] for r in reports}}, indent=2))
         return
     if args.cmd in ("train", "evaluate"):
         data = rows(args.annotations)

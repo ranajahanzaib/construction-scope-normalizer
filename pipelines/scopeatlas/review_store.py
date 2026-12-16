@@ -39,6 +39,10 @@ def connect() -> sqlite3.Connection:
     db.execute(
         "CREATE INDEX IF NOT EXISTS annotation_history_record ON annotation_history(record_id,created_at DESC)"
     )
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(annotation_history)")}
+    for name in ("construction_lifecycle", "building_use"):
+        if name not in columns:
+            db.execute(f"ALTER TABLE annotation_history ADD COLUMN {name} TEXT")
     db.executescript("""
       CREATE TABLE IF NOT EXISTS review_tasks (
         record_id TEXT PRIMARY KEY, municipality_id TEXT NOT NULL,
@@ -102,7 +106,11 @@ def save_annotation(item: dict[str, Any]) -> dict[str, Any]:
         ).fetchone():
             raise ValueError("Managed records require assigned review submissions")
         db.execute(
-            """INSERT INTO annotation_history VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO annotation_history
+               (annotation_id, record_id, reviewer_id, taxonomy_version, primary_scope,
+                secondary_scopes, trades, evidence_spans, reviewer_notes,
+                insufficient_information, annotation_status, created_at,
+                construction_lifecycle, building_use) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 saved["annotation_id"],
                 saved["record_id"],
@@ -116,6 +124,8 @@ def save_annotation(item: dict[str, Any]) -> dict[str, Any]:
                 int(saved["insufficient_information"]),
                 saved["annotation_status"],
                 saved["created_at"],
+                saved.get("construction_lifecycle"),
+                saved.get("building_use"),
             ),
         )
     return saved
@@ -130,6 +140,8 @@ def serialize(row: sqlite3.Row) -> dict[str, Any]:
         "primary_scope": row["primary_scope"],
         "secondary_scopes": json.loads(row["secondary_scopes"]),
         "trades": json.loads(row["trades"]),
+        "construction_lifecycle": row["construction_lifecycle"],
+        "building_use": row["building_use"],
         "evidence_spans": json.loads(row["evidence_spans"]),
         "reviewer_notes": row["reviewer_notes"],
         "insufficient_information": bool(row["insufficient_information"]),
