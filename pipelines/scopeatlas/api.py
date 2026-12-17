@@ -5,6 +5,7 @@ import io
 import json
 import os
 import secrets
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 
 from . import review_workflow as workflow
+from . import workspace_analytics
 from .core import ROOT, classify_rules, load_taxonomy
 from .preprocessing import normalize_text
 from .review_store import history, legacy_export, managed_ids, recent, save_annotation
@@ -35,6 +37,7 @@ app.add_middleware(
 
 class ClassificationRequest(BaseModel):
     description: str = Field(min_length=1, max_length=12000)
+    model_id: str = Field(default="rules", max_length=200)
 
 
 class AnnotationRequest(BaseModel):
@@ -193,7 +196,19 @@ def taxonomy():
 
 @app.post("/api/v1/classify")
 def classify(request: ClassificationRequest):
-    return classify_rules(request.description)
+    if request.model_id == "rules":
+        return classify_rules(request.description)
+    from .model_registry import Registry, default_path
+
+    if not default_path().is_file():
+        raise HTTPException(status_code=404, detail="No active model is registered")
+    try:
+        active = Registry().active()
+        if not active or active["manifest"]["model_id"] != request.model_id:
+            raise ValueError("Requested model is not active")
+        return workspace_analytics.predict_registered(active, request.description)
+    except (ValueError, OSError, ImportError, sqlite3.Error) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/api/v1/overview")
@@ -211,11 +226,43 @@ def overview():
     }
 
 
+@app.get("/api/v1/workspace")
+def workspace(source_id: str | None = Query(default=None, max_length=160)):
+    from .model_registry import Registry, default_path
+    from .review_store import db_path
+
+    options = workspace_analytics.source_options()
+    if source_id and source_id not in {item["id"] for item in options}:
+        raise HTTPException(status_code=404, detail="Unknown source")
+    fields = ("record_id", "source_id", "municipality_id", "latitude", "longitude",
+              "processed_description", "original_description", "description")
+    records = [{key: row.get(key) for key in fields} for row in _records()]
+    summary = workspace_analytics.summarize(json.dumps(records, default=str, sort_keys=True), source_id, load_taxonomy()["taxonomy_version"])
+    active = None
+    if default_path().is_file():
+        try:
+            active = Registry().active()
+        except (ValueError, OSError, sqlite3.Error):
+            active = None
+    manifest = active["manifest"] if active else {}
+    models = [{"id": "rules", "label": "Rule baseline"}]
+    if active and workspace_analytics.supports_model(active):
+        models.append({"id": manifest["model_id"], "label": manifest["model_version"]})
+    return {
+        **summary, "sources": options,
+        "models": models,
+        "active_model": {"id": manifest.get("model_id"), "version": manifest.get("model_version"),
+                         "evaluations": manifest.get("evaluation_results", [])} if active else None,
+        "review_activity": workspace_analytics.review_activity(db_path()),
+    }
+
+
 @app.get("/api/v1/permits")
 def permits(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=100),
     municipality_id: str | None = None,
+    source_id: str | None = None,
     query: str = Query(default="", max_length=300),
 ):
     protected = managed_ids()
@@ -225,6 +272,7 @@ def permits(
         _public_permit(row)
         for row in records
         if (municipality_id is None or row.get("municipality_id") == municipality_id)
+        and (source_id is None or row.get("source_id") == source_id)
         and (
             not needle
             or needle in str(row.get("processed_description") or "").casefold()
