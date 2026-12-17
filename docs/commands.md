@@ -91,3 +91,11 @@ sqlc generate -f database/sqlc.yaml
 ```
 
 For calibration, novelty detection, abstention and evaluation of fixed predictions, see [evaluation](evaluation.md).
+
+## Web workspace
+
+Start the API with `make api` and the web application with `pnpm dev` from `apps/web`. The workspace reads local permit data through the API. The Overview summarizes up to 5,000 records per selection, ordered by record ID. Its scope and confidence charts use the rule baseline, and its map shows mean permit coordinates for each municipality with coordinates available. Review activity comes from approved local studio entries. Held-out metrics appear when recorded in the active model registry.
+
+Use the navigation toggle to collapse the sidebar, or open the command palette with Control or Command and K. Search covers workspace sections, configured datasets, available models, taxonomy scopes and locally ingested permit descriptions. The dataset selector filters the dashboard and permit explorer. The model selector controls Classification lab predictions. Registered models are available when the active registry artifact is a supported scope training bundle. Keep its encoder and dependencies available to the API process.
+
+The map uses local Natural Earth geometry and serves its worker from the web application. It does not require a remote tile service. The source map requires browser WebGL support. Permit lists and chart data remain accessible when the map cannot render.
